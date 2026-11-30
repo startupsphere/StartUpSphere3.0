@@ -37,6 +37,7 @@ public class StartupDTO {
     private Double revenue;
     private Double annualRevenue;
     private Double paidUpCapital;
+    private Double amountOfGovernmentGrantsOrSubsidiesReceived;
     private String fundingStage;
     private Double totalStartupFundingReceived;
     private Integer numberOfFundingRounds;
@@ -99,6 +100,7 @@ public class StartupDTO {
         this.revenue = startup.getRevenue();
         this.annualRevenue = startup.getAnnualRevenue();
         this.paidUpCapital = startup.getPaidUpCapital();
+        this.amountOfGovernmentGrantsOrSubsidiesReceived = startup.getAmountOfGovernmentGrantsOrSubsidiesReceived();
         this.fundingStage = startup.getFundingStage();
         this.totalStartupFundingReceived = startup.getTotalStartupFundingReceived();
         this.numberOfFundingRounds = startup.getNumberOfFundingRounds();
@@ -365,6 +367,14 @@ public class StartupDTO {
 
     public void setPaidUpCapital(Double paidUpCapital) {
         this.paidUpCapital = paidUpCapital;
+    }
+
+    public Double getAmountOfGovernmentGrantsOrSubsidiesReceived() {
+        return amountOfGovernmentGrantsOrSubsidiesReceived;
+    }
+
+    public void setAmountOfGovernmentGrantsOrSubsidiesReceived(Double amountOfGovernmentGrantsOrSubsidiesReceived) {
+        this.amountOfGovernmentGrantsOrSubsidiesReceived = amountOfGovernmentGrantsOrSubsidiesReceived;
     }
 
     public String getFundingStage() {

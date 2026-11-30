@@ -137,6 +137,11 @@ export default function UpdateStartup() {
       ? Number(initialStartupData.paidUpCapital)
       : null
   );
+  const [originalGrants, setOriginalGrants] = useState(
+    initialStartupData.amountOfGovernmentGrantsOrSubsidiesReceived != null && Number(initialStartupData.amountOfGovernmentGrantsOrSubsidiesReceived) > 0
+      ? Number(initialStartupData.amountOfGovernmentGrantsOrSubsidiesReceived)
+      : null
+  );
   const [originalFunding, setOriginalFunding] = useState(
     initialStartupData.totalStartupFundingReceived != null
       ? Number(initialStartupData.totalStartupFundingReceived)
@@ -333,6 +338,11 @@ export default function UpdateStartup() {
         setOriginalPaidUpCapital(Number(data.paidUpCapital));
       } else {
         setOriginalPaidUpCapital(null);
+      }
+      if (data.amountOfGovernmentGrantsOrSubsidiesReceived != null && Number(data.amountOfGovernmentGrantsOrSubsidiesReceived) > 0) {
+        setOriginalGrants(Number(data.amountOfGovernmentGrantsOrSubsidiesReceived));
+      } else {
+        setOriginalGrants(null);
       }
       setOriginalFunding(data.totalStartupFundingReceived != null ? Number(data.totalStartupFundingReceived) : 0);
 
@@ -571,6 +581,11 @@ export default function UpdateStartup() {
 
       // External investments are strictly synchronized from closed deal flow
       payload.totalStartupFundingReceived = verifiedDealsTotal;
+      if (formData.amountOfGovernmentGrantsOrSubsidiesReceived) {
+        payload.amountOfGovernmentGrantsOrSubsidiesReceived = parseFloat(formData.amountOfGovernmentGrantsOrSubsidiesReceived);
+      } else {
+        payload.amountOfGovernmentGrantsOrSubsidiesReceived = 0;
+      }
 
       // Handle Initial Business Funding / Founder Capital
       if (payload.paidUpCapital) {
@@ -633,6 +648,9 @@ export default function UpdateStartup() {
 
       if (payload.paidUpCapital > 0) {
         setOriginalPaidUpCapital(payload.paidUpCapital);
+      }
+      if (payload.amountOfGovernmentGrantsOrSubsidiesReceived > 0) {
+        setOriginalGrants(payload.amountOfGovernmentGrantsOrSubsidiesReceived);
       }
       setOriginalFunding(verifiedDealsTotal);
 
@@ -1797,7 +1815,7 @@ export default function UpdateStartup() {
               </div>
 
               {/* Funding Inputs: Initial Business Funding & External Investments */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* 1. Initial Business Funding / Founder Capital */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
@@ -1876,6 +1894,51 @@ export default function UpdateStartup() {
                   </div>
                   <p className="text-xs text-gray-500 mt-1">
                     Automatically calculated from verified investments received from investors ({closedDeals.length > 0 ? closedDeals.length : (Number(formData.totalStartupFundingReceived || 0) > 0 ? 1 : 0)} closed deal(s)). Non-editable.
+                  </p>
+                </div>
+                {/* 3. Government Grants & Subsidies Received */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label htmlFor="amountOfGovernmentGrantsOrSubsidiesReceived" className="block text-sm font-medium text-gray-700">
+                      Govt Grants & Subsidies (₱)
+                    </label>
+                    {originalGrants != null && Number(originalGrants) > 0 ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-800 bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded-full">
+                        <Lock size={12} className="text-cyan-600" />
+                        Fixed / Verified Grant
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-800 bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded-full">
+                        Non-Dilutive R&D
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                      <span className="text-gray-500 font-medium">₱</span>
+                    </div>
+                    <input
+                      type="number"
+                      id="amountOfGovernmentGrantsOrSubsidiesReceived"
+                      name="amountOfGovernmentGrantsOrSubsidiesReceived"
+                      min="0"
+                      step="1000"
+                      placeholder="e.g., 250000"
+                      value={formData.amountOfGovernmentGrantsOrSubsidiesReceived ?? ""}
+                      onChange={handleInputChange}
+                      readOnly={Boolean(originalGrants != null && Number(originalGrants) > 0)}
+                      disabled={Boolean(originalGrants != null && Number(originalGrants) > 0)}
+                      className={`text-gray-800 w-full pl-8 pr-3 py-2.5 border rounded-md shadow-sm transition-colors ${
+                        originalGrants != null && Number(originalGrants) > 0
+                          ? "bg-gray-100/90 border-gray-200 text-gray-600 cursor-not-allowed select-none"
+                          : "border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
+                      }`}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {originalGrants != null && Number(originalGrants) > 0
+                      ? "Government grant subsidy declared and verified (non-editable)."
+                      : "Grants, innovation awards, or financial assistance received from public agencies (will be fixed once saved)."}
                   </p>
                 </div>
               </div>

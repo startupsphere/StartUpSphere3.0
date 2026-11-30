@@ -1,6 +1,23 @@
 import React, { useState, useRef, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
-import { HelpCircle, Info, ChevronRight, X, Check, ExternalLink, Layers, Sparkles } from "lucide-react";
+import {
+  HelpCircle,
+  Info,
+  ChevronRight,
+  X,
+  Check,
+  ExternalLink,
+  Layers,
+  Sparkles,
+  TrendingUp,
+  MapPin,
+  BarChart3,
+  ShieldCheck,
+  CheckCircle2,
+  Award,
+  Building2,
+  Calendar,
+} from "lucide-react";
 
 export const TOOLTIP_PRESETS = {
   TRL: {
@@ -139,14 +156,14 @@ export const TOOLTIP_PRESETS = {
         badgeBg: "bg-blue-500/15 text-blue-300 border-blue-500/30",
         pillBg: "bg-blue-500",
         plainExplanation:
-          "The final product is complete, fully tested, debugged, certified, and proven to work reliably for all intended users. Ready for general commercial rollout.",
+          "The product is thoroughly tested, certified, bug-fixed, and fully integrated with third-party tools, payment systems, and operational hardware.",
         example:
-          "Production-ready release with complete documentation, security testing, and regulatory certifications.",
+          "Commercially launched solution ready for off-the-shelf purchase or general subscription signups.",
       },
       {
         level: 9,
         code: "TRL 9",
-        name: "Market-Proven & Deployed",
+        name: "Commercially Operating at Scale",
         stage: "Commercial Phase",
         phase: "7-9",
         color: "blue",
@@ -213,60 +230,203 @@ export const TOOLTIP_PRESETS = {
       "Verification that the entity is officially registered with Philippine regulatory agencies (BIR for taxes, SEC for corporations, DTI for sole proprietorships, or CDA for cooperatives).",
   },
   CHART_MONTHLY_GROWTH: {
-    title: "Monthly Startup Growth",
-    badge: "Growth Velocity",
+    title: "Monthly Startup Growth & Growth Averaging",
+    badge: "Growth Velocity & Averaging",
     summary:
-      "Tracks the monthly momentum and volume of new startups, businesses, and research initiatives created and registered over time. Shows both monthly additions and cumulative ecosystem expansion.",
+      "Tracks the monthly onboarding rate of new startups, businesses, and research initiatives alongside their cumulative trajectory and growth score moving average.",
+    purpose:
+      "To provide administrative oversight into ecosystem expansion velocity, identifying seasonal incubation influxes, registration momentum, and underlying performance trends across calendar months.",
+    breakdown: [
+      {
+        name: "New Startups (Monthly Bars / Line)",
+        badge: "Discrete Additions",
+        desc: "The exact count of ventures registered within that calendar month, capturing direct onboarding bursts from incubators, demo days, and academic graduations.",
+      },
+      {
+        name: "Cumulative Total (Trajectory Line)",
+        badge: "Total Portfolio",
+        desc: "The cumulative sum of all startups across the ecosystem over time, illustrating long-term adoption and overall portfolio scaling.",
+      },
+      {
+        name: "Average Growth Score % (Moving Trend)",
+        badge: "TRL Readiness Average",
+        desc: "A trailing growth index measuring the average technological readiness (TRL 1–9) of newly registered cohorts to show whether venture quality is rising over time.",
+      },
+    ],
     guidance:
-      "Use this graph to identify trends, seasonal incubation influxes, and the overall trajectory of startup adoption.",
+      "Look for periods where the Average Growth Score rises alongside New Startups — this signals high-quality, research-backed venture formation rather than purely conceptual ideation.",
   },
   CHART_GEOGRAPHICAL: {
     title: "Geographical Distribution",
-    badge: "Regional Footprint",
+    badge: "Regional Footprint & Hubs",
     summary:
-      "Visualizes the geographic dispersion of active startups across Philippine cities and provinces, identifying primary innovation centers and emerging regional hubs.",
+      "Visualizes the geographic dispersion of active startups and research initiatives across Philippine cities, provinces, and innovation clusters.",
+    purpose:
+      "To highlight spatial innovation density, identify dominant regional economic hubs, and reveal provincial areas that require targeted decentralization and incubation support.",
+    breakdown: [
+      {
+        name: "Ranked City Concentration",
+        badge: "Cluster Density",
+        desc: "Displays the top municipalities (e.g. Cebu City, Manila, Carranglan) by total registered ventures, identifying primary tech hubs and active startup corridors.",
+      },
+      {
+        name: "Dual Visualization Modes",
+        badge: "Bar vs. Donut Share",
+        desc: "Switch seamlessly between a ranked Bar chart (viewing top 8 or all cities) and a Donut chart showing overall market share percentage by territory.",
+      },
+      {
+        name: "Provincial & Rural Coverage",
+        badge: "Regional Inclusivity",
+        desc: "Tracks the percentage of businesses emerging outside major metropolitan centers, supporting nationwide regional development goals.",
+      },
+    ],
     guidance:
-      "Highlights regional adoption and helps identify areas that may benefit from decentralization initiatives and regional incubation hubs.",
+      "Use the 'All / Top 8' toggle to distinguish primary metropolitan innovation capitals from emerging rural startup communities.",
   },
   CHART_AVERAGE_SCORES: {
     title: "Average Scores by Industry",
-    badge: "Sector Benchmark",
+    badge: "Sector Benchmark (0–100)",
     summary:
-      "Compares overall ecosystem readiness and composite performance scores across industry verticals, factoring in growth, funding, ecosystem enablers, and market engagement.",
+      "Compares overall ecosystem readiness and composite performance benchmarks across distinct industry sectors.",
+    purpose:
+      "To benchmark industrial sectors against one another, revealing which domains (FinTech, AgriTech, HealthTech, EdTech) lead the nation in holistic readiness and market viability.",
+    breakdown: [
+      {
+        name: "Composite Score (0–100 Scale)",
+        badge: "Weighted Algorithm",
+        desc: "Harmonizes Growth (TRL), Total Capital Deployed, Ecosystem Enablers, and Community Engagement into a single standardized index.",
+      },
+      {
+        name: "Industry Sector Ranking",
+        badge: "Cross-Sector Analysis",
+        desc: "Industries are sorted by average performance, allowing policymakers and investors to identify mature verticals versus nascent sectors.",
+      },
+      {
+        name: "Sample Distribution Volume",
+        badge: "Data Reliability",
+        desc: "Indicates the number of active enterprises backing each industry's average, preventing small outlier sample sizes from distorting rankings.",
+      },
+    ],
     guidance:
-      "Identifies the highest performing and most mature industry sectors within the national ecosystem.",
+      "Sectors averaging 70+ points exhibit well-rounded maturity with certified legal standing, active capital investments, and high technology readiness.",
   },
   CHART_GROWTH_SCORE: {
     title: "Growth Score by Industry",
-    badge: "TRL & Scaling",
+    badge: "TRL Maturity & Scaling",
     summary:
-      "Measures technology maturity and expansion potential across Technology Readiness Levels (TRL 1–9) by industry vertical.",
+      "Measures technology maturity and expansion capability across industries, rooted directly in the 9-stage Technology Readiness Level (TRL).",
+    purpose:
+      "To evaluate how close an industry vertical's technologies are to commercialization and real-world industrial deployment rather than theoretical lab research.",
+    breakdown: [
+      {
+        name: "Technology Readiness Level Basis",
+        badge: "NASA / DOST Standard",
+        desc: "Each venture's readiness level (TRL 1 to 9) is mathematically mapped to a growth score: Growth = (TRL / 9) × 100.",
+      },
+      {
+        name: "Prototype vs. Commercial Separation",
+        badge: "R&D Stage Filter",
+        desc: "Highlights sectors dominated by early prototypes (TRL 4–6) versus mature solutions already operating with paying enterprise customers (TRL 7–9).",
+      },
+      {
+        name: "Commercialization Pathway",
+        badge: "R&D Translation",
+        desc: "Guides grants and accelerator resources toward sectors with high ideation but lower prototype testing validation.",
+      },
+    ],
     guidance:
-      "Higher industry averages indicate that ventures have validated prototypes and are closer to commercial scaling.",
+      "An industry growth score above 66% signifies that the average business in that vertical is operating in real-world beta testing or full commercial deployment.",
   },
   CHART_ECOSYSTEM_SCORE: {
     title: "Ecosystem Score by Industry",
-    badge: "Partnerships & Backing",
+    badge: "Partnerships & Investor Backing",
     summary:
-      "Evaluates collaborative network integration, including public-private partnerships (PPPs) and investor connections per industry sector.",
+      "Evaluates institutional integration, public-private partnerships (PPPs), and investor connections per industry sector.",
+    purpose:
+      "To gauge how well-connected each sector is to external support systems, funding pipelines, research universities, and state agencies.",
+    breakdown: [
+      {
+        name: "Public-Private Partnerships (PPP)",
+        badge: "Institutional Ties",
+        desc: "Measures active memoranda of agreement, collaborative research grants, and formal joint initiatives with government bodies and higher education institutions.",
+      },
+      {
+        name: "Investor Network Participation",
+        badge: "Capital Backing",
+        desc: "Accounts for the number of certified angel investors, venture funds, and corporate sponsors actively participating in deals within that sector.",
+      },
+      {
+        name: "Ecosystem Resilience",
+        badge: "Survival Enabler",
+        desc: "Sectors with high ecosystem scores show stronger longevity due to mentorship, shared incubation labs, and structured deal flow channels.",
+      },
+    ],
     guidance:
-      "Reflects institutional support, corporate engagement, and investor interest in specific domains.",
+      "Prioritize funding matchmaking and networking events for sectors with low ecosystem scores to connect them with active investors.",
   },
   CHART_GOV_COMPLIANCE: {
     title: "Government Certified & Compliance Status",
-    badge: "Governance & Grants",
+    badge: "Regulatory Legitimacy & Grants",
     summary:
-      "Displays the number of startups, businesses, and research initiatives that are officially registered with government agencies (SEC, DTI, BIR) or funded through government grants and subsidies.",
+      "Displays the number of startups, businesses, and research initiatives that are officially registered with regulatory agencies or funded by public grants.",
+    purpose:
+      "To audit the formal legal foundation of the ecosystem, verifying that ventures comply with Philippine corporate, tax, and commercial laws.",
+    breakdown: [
+      {
+        name: "BIR Certified (Bureau of Internal Revenue)",
+        badge: "Tax Compliance",
+        desc: "Verifies official tax identification numbers (TIN) and authority to issue official receipts, essential for B2B contracts and procurement.",
+      },
+      {
+        name: "SEC Registered (Securities & Exchange Commission)",
+        badge: "Corporate Entities",
+        desc: "Legally incorporated domestic corporations, One-Person Corporations (OPC), and partnerships with distinct legal personality.",
+      },
+      {
+        name: "DTI Registered (Dept. of Trade & Industry)",
+        badge: "Sole Proprietors",
+        desc: "Registered business names for individual founders and micro-enterprises operating commercial services.",
+      },
+      {
+        name: "Government Grants & Subsidies",
+        badge: "Non-Dilutive R&D Funding",
+        desc: "Tracks financial innovation assistance received from public agencies like DOST (PCIEERD), DTI, and DICT.",
+      },
+    ],
     guidance:
-      "Assesses formal legal compliance, enterprise legitimacy, and access to state-backed support programs.",
+      "Businesses with both SEC/BIR registration and Government Grants carry the highest institutional due-diligence credibility for private venture capital.",
   },
   CHART_TRL_STAGES: {
     title: "Technology Readiness (TRL) Stages",
-    badge: "Maturity Spectrum",
+    badge: "9-Level Maturity Spectrum",
     summary:
-      "Detailed breakdown of startups, businesses, and research spin-offs across all 9 Technology Readiness Levels (from TRL 1 Concept to TRL 9 Commercial Market Deployment).",
+      "Detailed breakdown of startups, businesses, and research spin-offs across all 9 Technology Readiness Levels (from TRL 1 Concept to TRL 9 Commercial Deployment).",
+    purpose:
+      "To give administrators, investors, and mentors instant visibility into where the ecosystem's intellectual property resides along the R&D-to-commercialization continuum.",
+    breakdown: [
+      {
+        name: "TRL 1–3: Research & Ideation",
+        badge: "Concept Phase",
+        desc: "Basic scientific principles formulated, practical concept designed, and early laboratory proof of concept verified.",
+      },
+      {
+        name: "TRL 4–6: Prototype & Validation",
+        badge: "Development Phase",
+        desc: "Component integration, alpha prototype testing in simulated conditions, and working prototype demonstrations.",
+      },
+      {
+        name: "TRL 7–9: Commercial & Deployed",
+        badge: "Market Phase",
+        desc: "Operational system field trials, certified commercial product, and sustained deployment at scale with active paying customers.",
+      },
+      {
+        name: "Interactive Bar Inspection",
+        badge: "Clickable Drilldown",
+        desc: "Clicking any stage bar in the chart immediately triggers a pop-up modal showing the exact businesses and research ventures active at that level.",
+      },
+    ],
     guidance:
-      "Click to view full definitions and qualification requirements for each TRL phase.",
+      "Click directly on any bar in the TRL chart to open an interactive modal listing all ventures categorized under that stage.",
   },
 };
 
@@ -304,24 +464,6 @@ export default function TooltipInfo({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  // Handle outside click for compact floating popover
-  useEffect(() => {
-    if (!isOpen || hasLevels) return; // Full modal handles backdrop clicks directly
-
-    const handleOutsideClick = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("touchstart", handleOutsideClick);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("touchstart", handleOutsideClick);
-    };
-  }, [isOpen, hasLevels]);
-
   const iconSizes = {
     xs: "h-3.5 w-3.5",
     sm: "h-4 w-4",
@@ -332,13 +474,6 @@ export default function TooltipInfo({
     xs: "p-0.5",
     sm: "p-1",
     md: "p-1.5",
-  };
-
-  const positionClasses = {
-    top: "bottom-full mb-2 left-1/2 -translate-x-1/2",
-    bottom: "top-full mt-2 left-1/2 -translate-x-1/2",
-    left: "right-full mr-2 top-1/2 -translate-y-1/2",
-    right: "left-full ml-2 top-1/2 -translate-y-1/2",
   };
 
   const filteredLevels = preset?.levels
@@ -355,6 +490,19 @@ export default function TooltipInfo({
     setIsOpen(false);
   };
 
+  // Helper to pick a contextual header icon
+  const getHeaderIcon = () => {
+    if (type === "CHART_MONTHLY_GROWTH") return <TrendingUp className="w-5 h-5 text-blue-200" />;
+    if (type === "CHART_GEOGRAPHICAL") return <MapPin className="w-5 h-5 text-blue-200" />;
+    if (type === "CHART_AVERAGE_SCORES") return <BarChart3 className="w-5 h-5 text-blue-200" />;
+    if (type === "CHART_GROWTH_SCORE") return <TrendingUp className="w-5 h-5 text-blue-200" />;
+    if (type === "CHART_ECOSYSTEM_SCORE") return <Award className="w-5 h-5 text-blue-200" />;
+    if (type === "CHART_GOV_COMPLIANCE" || type === "BIR" || type === "SEC" || type === "DTI" || type === "GOV_REG")
+      return <ShieldCheck className="w-5 h-5 text-blue-200" />;
+    if (type === "CHART_TRL_STAGES" || type === "TRL") return <Layers className="w-5 h-5 text-blue-200" />;
+    return <Info className="w-5 h-5 text-blue-200" />;
+  };
+
   return (
     <div
       ref={containerRef}
@@ -364,36 +512,35 @@ export default function TooltipInfo({
       <button
         type="button"
         onClick={(e) => {
-          // Prevent label default click behavior (which focuses the select or input)
           e.preventDefault();
           e.stopPropagation();
           setIsOpen((prev) => !prev);
         }}
         className={`inline-flex items-center justify-center ${
           buttonPadSizes[size] || buttonPadSizes.sm
-        } text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200 ${
+        } text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 ${
           size === "xs"
-            ? "bg-transparent hover:bg-indigo-50 dark:hover:bg-indigo-950/50"
-            : "bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 shadow-xs"
-        } rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 cursor-pointer`}
+            ? "bg-transparent hover:bg-blue-50 dark:hover:bg-blue-950/50"
+            : "bg-blue-50/80 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/50 shadow-xs"
+        } rounded-full transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 cursor-pointer`}
         aria-label={resolvedTitle || "More information"}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        title={`Click to view purpose: ${resolvedTitle}`}
+        title={`Click to view purpose & breakdown: ${resolvedTitle}`}
       >
         <HelpCircle
           className={`${
             iconSizes[size] || iconSizes.sm
-          } transition-transform hover:scale-110`}
+          } transition-transform hover:scale-110 text-blue-600`}
           strokeWidth={2.2}
         />
       </button>
 
-      {/* RENDER MODE 1: Full-Featured Responsive Modal for TRL 1-9 Scale */}
+      {/* RENDER MODE 1: Full-Featured Responsive Modal for TRL Scale (Levels 1-9) */}
       {isOpen && hasLevels && typeof document !== "undefined"
         ? createPortal(
             <div
-              className="fixed inset-0 z-[99999] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-5 overflow-y-auto animate-fadeIn"
+              className="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
               style={{
                 position: "fixed",
                 inset: 0,
@@ -404,44 +551,52 @@ export default function TooltipInfo({
               role="dialog"
               aria-modal="true"
               aria-labelledby={`${dialogId}-title`}
-              onClick={() => setIsOpen(false)} // Clicking backdrop closes without obstructing form
+              onClick={() => setIsOpen(false)}
             >
               <div
                 ref={modalRef}
-                className="relative w-full bg-white text-gray-900 rounded-2xl shadow-2xl border border-gray-200/90 flex flex-col max-h-[92dvh] sm:max-h-[85vh] overflow-hidden my-auto animate-fadeIn"
+                className="relative w-full bg-white text-gray-900 rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[92dvh] sm:max-h-[85vh] overflow-hidden my-auto animate-in zoom-in-95 duration-200"
                 style={{
-                  width: "min(620px, calc(100vw - 16px))",
-                  maxWidth: "620px",
+                  width: "min(680px, calc(100vw - 16px))",
+                  maxWidth: "680px",
                 }}
-                onClick={(e) => e.stopPropagation()} // Prevent backdrop click from inner card
+                onClick={(e) => e.stopPropagation()}
               >
-                {/* Header */}
-                <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4.5 border-b border-gray-100 bg-white sticky top-0 z-10">
-                  <div className="min-w-0 pr-2">
-                    <h3
-                      id={`${dialogId}-title`}
-                      className="font-bold text-gray-900 text-base sm:text-lg tracking-tight truncate"
-                    >
-                      {resolvedTitle}
-                    </h3>
-                    <p className="text-gray-500 text-xs mt-0.5 line-clamp-1 sm:line-clamp-none">
-                      Technology maturity scale from basic principles (TRL 1) to market deployment (TRL 9).
-                    </p>
-                  </div>
+                {/* Header in Blue Theme */}
+                <div className="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-950 text-white p-5 sm:p-6 relative flex-shrink-0">
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer flex-shrink-0"
+                    className="absolute top-5 right-5 text-blue-200 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
                     aria-label="Close guide"
                   >
                     <X className="h-5 w-5" />
                   </button>
+
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="p-1.5 rounded-lg bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                      <Layers className="w-4 h-4" />
+                    </span>
+                    <span className="text-xs font-bold text-blue-200 uppercase tracking-wider">
+                      {preset?.badge || "Maturity Framework"}
+                    </span>
+                  </div>
+
+                  <h3
+                    id={`${dialogId}-title`}
+                    className="font-black text-white text-lg sm:text-2xl tracking-tight"
+                  >
+                    {resolvedTitle}
+                  </h3>
+                  <p className="text-blue-100/90 text-xs sm:text-sm mt-1 max-w-xl">
+                    Technology maturity scale from basic principles (TRL 1) to market deployment (TRL 9).
+                  </p>
                 </div>
 
                 {/* Minimal Segmented Tabs */}
-                <div className="px-4 sm:px-6 py-2 bg-gray-50/70 border-b border-gray-100 flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar">
+                <div className="px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar">
                   {[
-                    { id: "all", label: "All (1–9)" },
+                    { id: "all", label: "All Levels (1–9)" },
                     { id: "1-3", label: "1–3 Concept" },
                     { id: "4-6", label: "4–6 Prototype" },
                     { id: "7-9", label: "7–9 Market" },
@@ -452,8 +607,8 @@ export default function TooltipInfo({
                       onClick={() => setActiveTab(tab.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap flex-shrink-0 ${
                         activeTab === tab.id
-                          ? "bg-white text-blue-600 shadow-xs border border-gray-200/80"
-                          : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/80"
+                          ? "bg-blue-600 text-white shadow-xs"
+                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/70"
                       }`}
                     >
                       {tab.label}
@@ -463,7 +618,7 @@ export default function TooltipInfo({
 
                 {/* Scrollable Levels List */}
                 <div
-                  className="flex-1 overflow-y-auto px-4 sm:px-6 py-2.5 sm:py-3 divide-y divide-gray-100 max-h-[62dvh] sm:max-h-[58vh]"
+                  className="flex-1 overflow-y-auto px-4 sm:px-6 py-3 divide-y divide-slate-100 max-h-[58vh]"
                   style={{
                     scrollbarWidth: "thin",
                     scrollbarColor: "#cbd5e1 transparent",
@@ -481,17 +636,17 @@ export default function TooltipInfo({
                         key={lvl.level}
                         className={`py-3 transition-colors ${
                           isCurrent
-                            ? "bg-blue-50/60 px-3 -mx-3 rounded-xl border border-blue-200/60"
-                            : "hover:bg-gray-50/60 px-3 -mx-3 rounded-xl"
+                            ? "bg-blue-50/70 px-3 -mx-3 rounded-xl border border-blue-200/80"
+                            : "hover:bg-slate-50/70 px-3 -mx-3 rounded-xl"
                         }`}
                       >
                         <div className="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2">
                           <div className="flex items-baseline gap-2 min-w-0">
-                            <span className="font-mono text-xs font-bold text-blue-600 flex-shrink-0">
+                            <span className="font-mono text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md flex-shrink-0">
                               {lvl.code}
                             </span>
-                            <span className="text-gray-300 text-xs">·</span>
-                            <h4 className="font-semibold text-gray-900 text-sm">
+                            <span className="text-slate-300 text-xs">·</span>
+                            <h4 className="font-bold text-slate-900 text-sm">
                               {lvl.name}
                             </h4>
                           </div>
@@ -499,8 +654,8 @@ export default function TooltipInfo({
                           {/* Action button if onSelect provided */}
                           <div className="flex items-center gap-2 flex-shrink-0 self-end sm:self-auto">
                             {isCurrent && (
-                              <span className="text-[11px] font-semibold text-blue-600 flex items-center gap-1">
-                                <Check className="h-3.5 w-3.5" />
+                              <span className="text-[11px] font-semibold text-blue-700 flex items-center gap-1">
+                                <Check className="h-3.5 w-3.5 text-blue-600" />
                                 Selected
                               </span>
                             )}
@@ -511,7 +666,7 @@ export default function TooltipInfo({
                                 className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                                   isCurrent
                                     ? "bg-blue-600 text-white shadow-xs"
-                                    : "text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 shadow-2xs"
+                                    : "text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs"
                                 }`}
                               >
                                 {isCurrent ? "Keep" : "Select"}
@@ -520,12 +675,12 @@ export default function TooltipInfo({
                           </div>
                         </div>
 
-                        <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                        <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
                           {lvl.plainExplanation}
                         </p>
                         {lvl.example && (
-                          <p className="text-[11.5px] text-gray-500 mt-1">
-                            <span className="text-gray-700 font-medium">Indicator: </span>
+                          <p className="text-[11.5px] text-slate-500 mt-1 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                            <span className="text-slate-700 font-semibold">Typical Indicator: </span>
                             {lvl.example}
                           </p>
                         )}
@@ -534,14 +689,18 @@ export default function TooltipInfo({
                   })}
                 </div>
 
-                {/* Footer */}
-                <div className="px-4 sm:px-6 py-3 sm:py-3.5 bg-gray-50/80 border-t border-gray-100 flex justify-end">
+                {/* Footer in Blue Accent */}
+                <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 flex items-center justify-between flex-shrink-0">
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                    <span>NASA / DOST Standard Technology Readiness Framework</span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="w-full sm:w-auto px-5 py-2 text-xs font-semibold bg-white text-gray-700 border border-gray-200 hover:bg-gray-100 hover:text-gray-900 rounded-lg shadow-2xs transition-colors cursor-pointer text-center"
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-sm shadow-blue-500/20 active:scale-95"
                   >
-                    Close
+                    Close Guide
                   </button>
                 </div>
               </div>
@@ -550,67 +709,177 @@ export default function TooltipInfo({
           )
         : null}
 
-      {/* RENDER MODE 2: Compact Inline Popover for Simple Indicators (IDI, SI, Charts, etc.) */}
-      {isOpen && !hasLevels && (
-        <div
-          role="tooltip"
-          className={`fixed sm:absolute z-[99999] sm:z-[9999] inset-x-3 sm:inset-x-auto sm:w-80 p-4 bg-white text-black text-xs rounded-2xl shadow-2xl border border-gray-300 pointer-events-auto transition-all animate-fadeIn ${
-            positionClasses[position] || positionClasses.top
-          }`}
-          style={{ maxWidth: "min(340px, calc(100vw - 24px))" }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="flex items-start justify-between gap-2 pb-2.5 mb-2 border-b border-gray-200">
-            <span className="font-bold text-black text-xs tracking-wide">
-              {resolvedTitle}
-            </span>
-            <button
-              type="button"
+      {/* RENDER MODE 2: Comprehensive Blue-Themed Pop-Up Card for Analytics Charts & Ecosystem Metrics */}
+      {isOpen && !hasLevels && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto animate-in fade-in duration-200"
+              style={{
+                position: "fixed",
+                inset: 0,
+                width: "100vw",
+                height: "100dvh",
+                zIndex: 99999,
+              }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={`${dialogId}-modal-title`}
               onClick={() => setIsOpen(false)}
-              className="text-gray-500 hover:text-black p-0.5 rounded transition-colors cursor-pointer"
-              aria-label="Close tooltip"
             >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
+              <div
+                className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Header in Blue Theme */}
+                <div className="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-950 text-white p-5 sm:p-6 relative flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="absolute top-5 right-5 text-blue-200 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+                    aria-label="Close explanation"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
 
-          {/* Body Content */}
-          <p className="text-black font-medium leading-relaxed text-xs">
-            {resolvedSummary}
-          </p>
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="p-1.5 rounded-lg bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                      {getHeaderIcon()}
+                    </span>
+                    <span className="text-xs font-bold text-blue-200 uppercase tracking-wider">
+                      {preset?.badge || "Ecosystem Analytics Intelligence"}
+                    </span>
+                  </div>
 
-          {/* Sections if present */}
-          {preset?.sections && (
-            <div className="mt-2.5 pt-2 border-t border-gray-200 space-y-1.5">
-              {preset.sections.map((sec, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-2 bg-gray-50 p-2 rounded-lg border border-gray-200"
-                >
-                  <span className={`h-2 w-2 rounded-full mt-1 flex-shrink-0 ${sec.color}`} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold text-black text-[11px] leading-tight">
-                      {sec.stage}
-                    </p>
-                    <p className="text-black text-[10px] leading-normal mt-0.5">
-                      {sec.desc}
+                  <h2
+                    id={`${dialogId}-modal-title`}
+                    className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2"
+                  >
+                    <span>{resolvedTitle}</span>
+                  </h2>
+                  <p className="text-xs sm:text-sm text-blue-100/90 mt-1 max-w-xl leading-relaxed">
+                    {preset?.summary || resolvedSummary}
+                  </p>
+                </div>
+
+                {/* Modal Body with Purpose and Breakdown */}
+                <div className="p-5 sm:p-6 overflow-y-auto space-y-4 max-h-[62vh] flex-1">
+                  {/* Purpose & Objective Box */}
+                  <div className="bg-gradient-to-br from-blue-50/80 to-indigo-50/50 border border-blue-100 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <Sparkles className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                      <h4 className="text-xs font-bold text-blue-900 uppercase tracking-wide">
+                        Purpose & Strategic Objective
+                      </h4>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {preset?.purpose || preset?.summary || resolvedSummary}
                     </p>
                   </div>
+
+                  {/* Chart Breakdown Section */}
+                  {preset?.breakdown && preset.breakdown.length > 0 && (
+                    <div className="pt-1 space-y-2.5">
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                        <Layers className="w-4 h-4 text-indigo-600" />
+                        Chart Components & Data Breakdown
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {preset.breakdown.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="bg-slate-50 hover:bg-slate-100/80 transition-colors border border-slate-200/80 rounded-xl p-3.5 flex flex-col justify-between"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-1">
+                                <span className="text-xs font-bold text-slate-900">
+                                  {item.name}
+                                </span>
+                                {item.badge && (
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 flex-shrink-0">
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-600 leading-relaxed">
+                                {item.desc}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Standard Sections (if present and no custom breakdown) */}
+                  {!preset?.breakdown && preset?.sections && (
+                    <div className="space-y-2">
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                        <Layers className="w-4 h-4 text-indigo-600" />
+                        Component Classification
+                      </h4>
+                      <div className="grid grid-cols-1 gap-2">
+                        {preset.sections.map((sec, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200"
+                          >
+                            <span className={`h-2.5 w-2.5 rounded-full mt-1 flex-shrink-0 ${sec.color}`} />
+                            <div className="min-w-0 flex-1">
+                              <p className="font-bold text-slate-900 text-xs">
+                                {sec.stage}
+                              </p>
+                              <p className="text-slate-600 text-xs leading-relaxed mt-0.5">
+                                {sec.desc}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* How to Interpret / Guidance Box */}
+                  {preset?.guidance && (
+                    <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
+                      <Info className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <h5 className="text-xs font-bold text-amber-900 uppercase tracking-wide">
+                          How to Interpret & Actionable Insights
+                        </h5>
+                        <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
+                          {preset.guidance}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {children && (
+                    <div className="pt-2 border-t border-slate-100 text-xs text-slate-700">
+                      {children}
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
 
-          {preset?.guidance && (
-            <p className="mt-2 text-[11px] text-black font-semibold border-t border-gray-200 pt-1.5">
-              {preset.guidance}
-            </p>
-          )}
+                {/* Modal Footer in Blue Theme */}
+                <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 flex items-center justify-between flex-shrink-0">
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                    <span>StartUpSphere Analytics Standard • Verified Methodology</span>
+                  </div>
 
-          {children && <div className="mt-2 pt-2 border-t border-gray-200 text-black font-medium">{children}</div>}
-        </div>
-      )}
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-sm shadow-blue-500/20 active:scale-95"
+                  >
+                    Close Explanation
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
     </div>
   );
 }

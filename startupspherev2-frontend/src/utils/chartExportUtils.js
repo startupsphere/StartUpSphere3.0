@@ -63,21 +63,34 @@ export async function captureElementAsPng(elementOrId) {
     return null;
   }
 
+  // Target the chart visualization container directly to exclude card titles, icons, and buttons
+  const chartTarget =
+    element.querySelector(".recharts-responsive-container") ||
+    element.querySelector(".recharts-wrapper") ||
+    element;
+
   // 1. Try html2canvas with a 3.5s safety timeout
   try {
-    const canvasPromise = html2canvas(element, {
+    const canvasPromise = html2canvas(chartTarget, {
       scale: 1.5, // Crisp rendering with optimal rendering speed and memory usage
       backgroundColor: "#ffffff",
       useCORS: true,
       logging: false,
       allowTaint: true,
       ignoreElements: (node) => {
-        // Ignore export dropdowns or action buttons when capturing
-        return (
+        // Strictly ignore export buttons, action buttons, tooltips, and Lucide icons
+        const isIcon =
+          node.tagName?.toLowerCase() === "svg" &&
+          (node.classList?.contains("lucide") ||
+            node.getAttribute("class")?.includes("lucide"));
+        const isButton = node.tagName?.toLowerCase() === "button";
+        const isIgnoredClass =
           node.classList &&
           (node.classList.contains("chart-export-ignore") ||
-            node.getAttribute("data-export-ignore") === "true")
-        );
+            node.classList.contains("lucide") ||
+            node.getAttribute("data-export-ignore") === "true");
+
+        return isIcon || isButton || isIgnoredClass;
       },
     });
 
@@ -86,24 +99,34 @@ export async function captureElementAsPng(elementOrId) {
     );
 
     const canvas = await Promise.race([canvasPromise, timeoutPromise]);
-    return {
-      dataUrl: canvas.toDataURL("image/png"),
-      width: canvas.width / 1.5,
-      height: canvas.height / 1.5,
-    };
+    // Safety check: ensure canvas is of reasonable chart dimensions, not a tiny icon
+    if (canvas && canvas.width >= 120 && canvas.height >= 60) {
+      return {
+        dataUrl: canvas.toDataURL("image/png"),
+        width: canvas.width / 1.5,
+        height: canvas.height / 1.5,
+      };
+    }
   } catch (err) {
     console.warn("html2canvas capture failed or timed out, attempting native SVG capture fallback:", err);
   }
 
-  // 2. Fallback: Direct SVG capture
+  // 2. Fallback: Direct SVG capture (STRICTLY for Recharts chart surface, NEVER UI icons)
   try {
-    const svg = element.querySelector("svg");
-    if (!svg) return null;
+    const svg =
+      element.querySelector("svg.recharts-surface") ||
+      element.querySelector(".recharts-wrapper svg") ||
+      element.querySelector(".recharts-responsive-container svg");
+
+    if (!svg) {
+      console.warn("No chart SVG surface found for export; skipping graphical capture to avoid icon artifacts.");
+      return null;
+    }
 
     const clonedSvg = svg.cloneNode(true);
     const rect = svg.getBoundingClientRect();
-    const width = rect.width || 600;
-    const height = rect.height || 300;
+    const width = rect.width && rect.width > 120 ? rect.width : 600;
+    const height = rect.height && rect.height > 60 ? rect.height : 300;
 
     clonedSvg.setAttribute("width", width);
     clonedSvg.setAttribute("height", height);
@@ -182,39 +205,49 @@ export function downloadDataUrl(dataUrl, filename) {
 /**
  * Draw consistent branded header for StartUpSphere PDF reports
  */
-function drawBrandedHeader(doc, title, subtitle, logoDataUrl) {
+function drawBrandedHeader(doc, title, subtitle, logoDataUrl, options = {}) {
+  const { showLogo = false } = options;
+
   // Brand Header Bar (Deep Navy)
   doc.setFillColor(29, 53, 87);
-  doc.rect(0, 0, 210, 36, "F");
+  doc.rect(0, 0, 210, 32, "F");
 
   // Accent Line (Electric Blue / Indigo)
-  doc.setFillColor(79, 70, 229);
-  doc.rect(0, 36, 210, 2, "F");
+  doc.setFillColor(59, 130, 246);
+  doc.rect(0, 32, 210, 2, "F");
 
-  // Logo
-  if (logoDataUrl) {
+  // Include logo only when explicitly requested and non-intrusive
+  if (showLogo && logoDataUrl) {
     try {
-      doc.addImage(logoDataUrl, "PNG", 14, 6, 48, 24);
-    } catch (e) {
-      // Fallback text if logo fails
+      doc.addImage(logoDataUrl, "PNG", 14, 5, 28, 14);
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(16);
       doc.setFont("helvetica", "bold");
-      doc.text("STARTUPSPHERE", 14, 20);
+      doc.text(title, 48, 17);
+
+      doc.setFontSize(8.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(219, 234, 254);
+      doc.text(subtitle || "StartupSphere Philippines Ecosystem Intelligence", 48, 25);
+
+      doc.setTextColor(30, 41, 59);
+      return;
+    } catch (e) {
+      // Fallback to text header
     }
   }
 
-  // Document Title
+  // Pure clean text header without nuisance icon or oversized logo
   doc.setTextColor(255, 255, 255);
-  doc.setFontSize(18);
+  doc.setFontSize(16);
   doc.setFont("helvetica", "bold");
-  doc.text(title, 68, 19);
+  doc.text(title, 14, 17);
 
   // Subtitle
-  doc.setFontSize(9.5);
+  doc.setFontSize(8.5);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(224, 231, 255);
-  doc.text(subtitle || "StartupSphere Philippines Ecosystem Intelligence", 68, 27);
+  doc.setTextColor(219, 234, 254);
+  doc.text(subtitle || "StartupSphere Philippines Ecosystem Intelligence", 14, 25);
 
   // Reset text color
   doc.setTextColor(30, 41, 59);
@@ -252,17 +285,17 @@ function drawPageFooters(doc) {
 /**
  * Draw Active Filter Summary Box
  */
-function drawFilterSummaryBox(doc, activeFilters, startY = 44) {
+function drawFilterSummaryBox(doc, activeFilters, startY = 40) {
   doc.setFillColor(248, 250, 252);
   doc.setDrawColor(226, 232, 240);
-  doc.roundedRect(14, startY, 182, 20, 2, 2, "FD");
-
-  doc.setFontSize(8.5);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(71, 85, 105);
-  doc.text("ACTIVE FILTERS & SCOPE:", 18, startY + 6);
+  doc.roundedRect(14, startY, 182, 19, 2, 2, "FD");
 
   doc.setFontSize(8);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(71, 85, 105);
+  doc.text("ACTIVE FILTERS & SCOPE:", 18, startY + 5.5);
+
+  doc.setFontSize(7.5);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(51, 65, 85);
 
@@ -272,10 +305,10 @@ function drawFilterSummaryBox(doc, activeFilters, startY = 44) {
   const metricText = `Leaderboard Metric: ${activeFilters?.metric ? activeFilters.metric.toUpperCase() : "OVERALL"}`;
   const dateText = `Date: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}`;
 
-  doc.text(`${indText}   |   ${govText}   |   ${trlText}`, 18, startY + 12);
-  doc.text(`${metricText}   |   Generated: ${dateText}`, 18, startY + 16.5);
+  doc.text(`${indText}   |   ${govText}   |   ${trlText}`, 18, startY + 11);
+  doc.text(`${metricText}   |   Generated: ${dateText}`, 18, startY + 15.5);
 
-  return startY + 24;
+  return startY + 23;
 }
 
 /**
@@ -289,21 +322,21 @@ export async function exportSingleChartPdf({
   summaryText = "",
   activeFilters = {},
 }) {
-  const logoDataUrl = await loadImageAsDataUrl(loginLogo);
   const captureResult = await captureElementAsPng(containerId);
 
   const doc = new jsPDF("p", "mm", "a4");
 
-  // 1. Header
+  // 1. Header (clean, executive layout with no nuisance logo/icon)
   drawBrandedHeader(
     doc,
     chartTitle,
     "Individual Chart Analytics Report",
-    logoDataUrl
+    null,
+    { showLogo: false }
   );
 
   // 2. Filters block
-  let currentY = drawFilterSummaryBox(doc, activeFilters, 42);
+  let currentY = drawFilterSummaryBox(doc, activeFilters, 38);
 
   // 3. Summary Callout if available
   if (summaryText) {
@@ -324,8 +357,8 @@ export async function exportSingleChartPdf({
     currentY += 16;
   }
 
-  // 4. Chart Visualization Image
-  if (captureResult?.dataUrl) {
+  // 4. Chart Visualization Image (strictly when valid chart canvas was captured, never an icon)
+  if (captureResult?.dataUrl && captureResult.width >= 120 && captureResult.height >= 60) {
     const maxWidth = 182;
     const maxHeight = 85;
     let imgW = maxWidth;
@@ -357,7 +390,10 @@ export async function exportSingleChartPdf({
     const tableBody = data.map((row) =>
       columns.map((col) => {
         if (typeof col.format === "function") {
-          return col.format(row[col.dataKey], row);
+          const formatted = col.format(row[col.dataKey], row);
+          return formatted !== undefined && formatted !== null && !String(formatted).includes("undefined")
+            ? String(formatted)
+            : (row[col.dataKey] !== undefined && row[col.dataKey] !== null ? String(row[col.dataKey]) : "—");
         }
         return row[col.dataKey] !== undefined && row[col.dataKey] !== null
           ? String(row[col.dataKey])
