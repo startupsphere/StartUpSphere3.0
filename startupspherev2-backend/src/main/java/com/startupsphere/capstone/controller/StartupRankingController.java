@@ -144,7 +144,12 @@ public class StartupRankingController {
         data.put("investmentScore", Math.round(investment * 100));
         data.put("ecosystemScore", Math.round(ecosystem * 100));
         data.put("engagementScore", Math.round(engagement * 100));
-        data.put("totalFunding", startup.getTotalStartupFundingReceived());
+        double totalStartupFunding = startup.getTotalStartupFundingReceived()
+                + (startup.getPaidUpCapital() != null ? startup.getPaidUpCapital() : 0.0)
+                + startup.getAmountOfGovernmentGrantsOrSubsidiesReceived();
+        data.put("totalFunding", totalStartupFunding);
+        data.put("paidUpCapital", startup.getPaidUpCapital() != null ? startup.getPaidUpCapital() : 0.0);
+        data.put("totalStartupFundingReceived", startup.getTotalStartupFundingReceived());
         data.put("foundedDate", startup.getFoundedDate());
         data.put("createdAt", startup.getCreatedAt());
         data.put("registrationDate", startup.getRegistrationDate());
@@ -214,7 +219,11 @@ public class StartupRankingController {
                     }
                     return true;
                 })
-                .mapToDouble(Startup::getTotalStartupFundingReceived)
+                .mapToDouble(s -> 
+                    s.getTotalStartupFundingReceived()
+                    + (s.getPaidUpCapital() != null ? s.getPaidUpCapital() : 0.0)
+                    + s.getAmountOfGovernmentGrantsOrSubsidiesReceived()
+                )
                 .sum();
         response.put("totalFunding", totalFundingSum);
         
@@ -249,6 +258,7 @@ public class StartupRankingController {
                     metrics.put("growthRate", startup.getAverageStartupGrowthRate());
                     metrics.put("survivalRate", startup.getStartupSurvivalRate());
                     metrics.put("fundingReceived", startup.getTotalStartupFundingReceived());
+                    metrics.put("paidUpCapital", startup.getPaidUpCapital() != null ? startup.getPaidUpCapital() : 0.0);
                     metrics.put("fundingRounds", startup.getNumberOfFundingRounds());
                     metrics.put("governmentSupport", startup.getAmountOfGovernmentGrantsOrSubsidiesReceived());
                     metrics.put("mentors", startup.getNumberOfMentorsOrAdvisorsInvolved());
@@ -361,7 +371,11 @@ public class StartupRankingController {
         response.put("industryScores", generateIndustryScores(dataSet));
 
         double totalFunding = dataSet.stream()
-                .mapToDouble(s -> s.getTotalStartupFundingReceived() + s.getAmountOfGovernmentGrantsOrSubsidiesReceived())
+                .mapToDouble(s -> 
+                    s.getTotalStartupFundingReceived()
+                    + (s.getPaidUpCapital() != null ? s.getPaidUpCapital() : 0.0)
+                    + s.getAmountOfGovernmentGrantsOrSubsidiesReceived()
+                )
                 .sum();
         response.put("totalFunding", totalFunding);
 
@@ -663,19 +677,27 @@ public class StartupRankingController {
             }
 
             long cumulative = 0;
+            List<Startup> cumulativeList = new ArrayList<>();
             for (Startup s : startups) {
                 if (Boolean.TRUE.equals(s.getIsDraft())) continue;
                 LocalDate d = extractStartupDate(s);
                 if (d == null || !YearMonth.from(d).isAfter(ym)) {
                     cumulative++;
+                    cumulativeList.add(s);
                 }
             }
+
+            double avgGrowthScore = cumulativeList.stream()
+                .mapToDouble(s -> rankingService.calculateGrowthScore(s) * 100.0)
+                .average()
+                .orElse(0.0);
 
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("month", monthName);
             item.put("monthYear", ym.format(fullMonthFmt));
             item.put("newStartups", count);
             item.put("totalStartups", cumulative);
+            item.put("avgGrowthScore", Math.round(avgGrowthScore));
             item.put("newStartupNames", newNames);
             monthlyData.add(item);
         }

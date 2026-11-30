@@ -98,10 +98,12 @@ public class StartupRankingService {
      * Normalized between 0.0 and 1.0
      */
     public double calculateInvestmentScore(Startup startup) {
-        double funding = startup.getTotalStartupFundingReceived();
-        if (funding <= 0 && startup.getPaidUpCapital() != null) {
-            funding = startup.getPaidUpCapital();
+        if (startup == null) {
+            return 0.0;
         }
+        double funding = startup.getTotalStartupFundingReceived()
+                + (startup.getPaidUpCapital() != null ? startup.getPaidUpCapital() : 0.0)
+                + startup.getAmountOfGovernmentGrantsOrSubsidiesReceived();
         if (funding <= 0) {
             return 0.0;
         }

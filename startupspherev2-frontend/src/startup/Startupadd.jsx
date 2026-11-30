@@ -319,6 +319,7 @@ export default function Startupadd() {
     locationName: "",
     fundingStage: "",
     paidUpCapital: "",
+    amountOfGovernmentGrantsOrSubsidiesReceived: "",
     totalStartupFundingReceived: "",
     operatingHours: "Monday, Tuesday, Wednesday, Thursday, Friday: 09:00 - 17:00",
     businessActivity: "",
@@ -410,6 +411,7 @@ export default function Startupadd() {
     linkedIn: "",
     fundingStage: "",
     paidUpCapital: "",
+    amountOfGovernmentGrantsOrSubsidiesReceived: "",
     totalStartupFundingReceived: "",
     operatingHours: "",
     businessActivity: "",
@@ -1007,6 +1009,7 @@ const fetchDraftData = async (id) => {
       locationName: data.locationName || "",
       fundingStage: data.fundingStage || "",
       paidUpCapital: data.paidUpCapital || "",
+      amountOfGovernmentGrantsOrSubsidiesReceived: data.amountOfGovernmentGrantsOrSubsidiesReceived || "",
       totalStartupFundingReceived: data.totalStartupFundingReceived || "",
       operatingHours: data.operatingHours || "",
       businessActivity: data.businessActivity || "",
@@ -1758,6 +1761,7 @@ const fetchDraftData = async (id) => {
         locationName: formData.locationName,
         fundingStage: formData.fundingStage,
         paidUpCapital: formData.paidUpCapital ? parseFloat(formData.paidUpCapital) : 0,
+        amountOfGovernmentGrantsOrSubsidiesReceived: formData.amountOfGovernmentGrantsOrSubsidiesReceived ? parseFloat(formData.amountOfGovernmentGrantsOrSubsidiesReceived) : 0,
         totalStartupFundingReceived: formData.totalStartupFundingReceived ? parseFloat(formData.totalStartupFundingReceived) : 0,
         businessActivity: formData.businessActivity,
         operatingHours: formData.operatingHours,
@@ -2006,6 +2010,7 @@ const handleSubmit = async () => {
         locationName: formData.locationName,
         fundingStage: formData.fundingStage,
         paidUpCapital: formData.paidUpCapital ? parseFloat(formData.paidUpCapital) : 0,
+        amountOfGovernmentGrantsOrSubsidiesReceived: formData.amountOfGovernmentGrantsOrSubsidiesReceived ? parseFloat(formData.amountOfGovernmentGrantsOrSubsidiesReceived) : 0,
         totalStartupFundingReceived: formData.totalStartupFundingReceived ? parseFloat(formData.totalStartupFundingReceived) : 0,
         businessActivity: formData.businessActivity,
         operatingHours: formData.operatingHours,
@@ -2112,6 +2117,9 @@ const handleSubmit = async () => {
         ...startupData,
         paidUpCapital: formData.paidUpCapital
           ? parseFloat(formData.paidUpCapital)
+          : 0,
+        amountOfGovernmentGrantsOrSubsidiesReceived: formData.amountOfGovernmentGrantsOrSubsidiesReceived
+          ? parseFloat(formData.amountOfGovernmentGrantsOrSubsidiesReceived)
           : 0,
         totalStartupFundingReceived: formData.totalStartupFundingReceived
           ? parseFloat(formData.totalStartupFundingReceived)
@@ -6170,10 +6178,39 @@ const handleSubmit = async () => {
                     : "Starts at ₱0 and automatically updates when verified investors invest through the platform."}
                 </p>
               </div>
+              {/* Government Grants & Subsidies */}
+              {actor !== "ROLE_INVESTOR" && (
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+                    <svg className="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Government Grants & Subsidies Received (₱)
+                  </label>
+                  <div className="relative group">
+                    <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                      <span className="text-gray-500 font-medium">₱</span>
+                    </div>
+                    <input
+                      type="number"
+                      name="amountOfGovernmentGrantsOrSubsidiesReceived"
+                      min="0"
+                      step="1000"
+                      placeholder="e.g., 250000"
+                      className="w-full border-2 rounded-lg pl-8 pr-4 py-3 focus:ring-2 outline-none transition-all duration-200 hover:border-gray-400 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+                      value={formData.amountOfGovernmentGrantsOrSubsidiesReceived}
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Non-dilutive R&D support or financial grants from DOST, DTI, DICT, or government incubation programs (optional)
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Total Funding Received - Full Width Display */}
-            {(formData.paidUpCapital || formData.totalStartupFundingReceived) && (
+            {(formData.paidUpCapital || formData.totalStartupFundingReceived || formData.amountOfGovernmentGrantsOrSubsidiesReceived) && (
               <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -6181,12 +6218,13 @@ const handleSubmit = async () => {
                   </svg>
                   <span className="text-sm text-green-800">
                     {actor === "ROLE_INVESTOR" ? "Total Capital Size: " : "Total Combined Capital: "}
-                    <strong>₱{(Number(formData.paidUpCapital || 0) + Number(formData.totalStartupFundingReceived || 0)).toLocaleString()}</strong>
+                    <strong>₱{(Number(formData.paidUpCapital || 0) + Number(formData.totalStartupFundingReceived || 0) + Number(formData.amountOfGovernmentGrantsOrSubsidiesReceived || 0)).toLocaleString()}</strong>
                   </span>
                 </div>
                 {actor !== "ROLE_INVESTOR" && (
                   <div className="text-xs text-green-700 flex gap-3">
                     {formData.paidUpCapital && <span>Founder: ₱{Number(formData.paidUpCapital).toLocaleString()}</span>}
+                    {formData.amountOfGovernmentGrantsOrSubsidiesReceived && <span>Grants: ₱{Number(formData.amountOfGovernmentGrantsOrSubsidiesReceived).toLocaleString()}</span>}
                     {formData.totalStartupFundingReceived && <span>External: ₱{Number(formData.totalStartupFundingReceived).toLocaleString()}</span>}
                   </div>
                 )}
