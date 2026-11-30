@@ -224,6 +224,145 @@ export default function StartupDashboard({ openAddMethodModal }) {
     egs: 0
   });
 
+  const [startupRankingDetails, setStartupRankingDetails] = useState({});
+
+  const currentMetrics = useMemo(() => {
+    if (selectedStartup === "all" || !startups || startups.length === 0) {
+      return {
+        isSpecific: false,
+        startupName: "All Portfolio Startups",
+        idi: globalMetrics.idi || 0,
+        idiLabel: "Total Active Ventures",
+        idiBadge: "Regional",
+        idiTag: "Ecosystem Density",
+        idiTooltip: `${globalMetrics.idi || 0} Active Ventures`,
+        
+        si: globalMetrics.si || 0,
+        siLabel: "Support Organizations",
+        siBadge: "Enablers",
+        siTag: "Enabler Capacity",
+        siTooltip: `${globalMetrics.si || 0} Enabler Entities`,
+        
+        ebs: globalMetrics.ebs || 0,
+        ebsLabel: "Startups per Enabler",
+        ebsBadge: "Scale 0-10",
+        ebsTag: "Optimal Balance",
+        ebsTooltip: `${globalMetrics.ebs || 0} (Optimal Balance)`,
+        
+        egs: globalMetrics.egs || 0,
+        egsLabel: "Support Ratio per Venture",
+        egsBadge: "Scale 0-10",
+        egsTag: "Healthy Coverage",
+        egsTooltip: `${globalMetrics.egs || 0} (Healthy Coverage)`,
+      };
+    }
+
+    const target = startups.find((s) => String(s.id) === String(selectedStartup));
+    if (!target) {
+      return {
+        isSpecific: false,
+        startupName: "Selected Startup",
+        idi: globalMetrics.idi || 0,
+        idiLabel: "Total Active Ventures",
+        idiBadge: "Regional",
+        idiTag: "Ecosystem Density",
+        idiTooltip: `${globalMetrics.idi || 0} Active Ventures`,
+        si: globalMetrics.si || 0,
+        siLabel: "Support Organizations",
+        siBadge: "Enablers",
+        siTag: "Enabler Capacity",
+        siTooltip: `${globalMetrics.si || 0} Enabler Entities`,
+        ebs: globalMetrics.ebs || 0,
+        ebsLabel: "Startups per Enabler",
+        ebsBadge: "Scale 0-10",
+        ebsTag: "Optimal Balance",
+        ebsTooltip: `${globalMetrics.ebs || 0} (Optimal Balance)`,
+        egs: globalMetrics.egs || 0,
+        egsLabel: "Support Ratio per Venture",
+        egsBadge: "Scale 0-10",
+        egsTag: "Healthy Coverage",
+        egsTooltip: `${globalMetrics.egs || 0} (Healthy Coverage)`,
+      };
+    }
+
+    const backendDetails = startupRankingDetails[target.id] || null;
+
+    // 1. Specific IDI: Active peer ventures in the startup's specific industry vertical
+    const industryName = target.industry || "General";
+    const peerVentures = startups.filter(
+      (s) => (s.industry || "").toLowerCase() === industryName.toLowerCase()
+    ).length;
+    const specificIdi = Math.max(1, peerVentures);
+
+    // 2. Specific SI: Connected institutional enablers, mentors, incubators & government programs
+    const incubators = Number(target.numberOfStartupIncubatorsOrAccelerators || 0);
+    const ppp = Number(
+      backendDetails?.metrics?.partnerships ??
+      target.publicPrivatePartnershipsInvolvingStartups ??
+      0
+    );
+    const mentors = Number(
+      backendDetails?.metrics?.mentors ??
+      target.numberOfMentorsOrAdvisorsInvolved ??
+      0
+    );
+    const hasSupport = (target.hasSupports === "Yes" || target.hasSupports === true || target.supportProvider) ? 1 : 0;
+    const grants = Number(target.amountOfGovernmentGrantsOrSubsidiesReceived || 0) > 0 ? 1 : 0;
+    const specificSi = Math.max(1, incubators + ppp + mentors + hasSupport + grants);
+
+    // 3. Specific EBS: Venture Ecosystem Balance Score (0-10 scale)
+    let specificEbs = 5.0;
+    if (backendDetails?.ecosystemScore !== undefined) {
+      specificEbs = Math.round((backendDetails.ecosystemScore / 10.0) * 100) / 100;
+    } else {
+      const fundingRounds = Math.max(Number(target.numberOfFundingRounds || 0), 0);
+      const foreignInv = Math.max(Number(target.numberOfStartupsWithForeignInvestment || 0), 0);
+      const pppScore = Math.min(ppp / 3.0, 1.0);
+      const invScore = Math.min((fundingRounds + foreignInv) / 3.0, 1.0);
+      const supScore = hasSupport ? 0.35 : 0.15;
+      const rawEbs = ((pppScore * 0.45 + invScore * 0.45 + supScore) / 1.0) * 10;
+      specificEbs = Math.min(10, Math.max(1.0, Math.round(rawEbs * 100) / 100));
+    }
+
+    // 4. Specific EGS: Technology Readiness Gap to Commercial Scale TRL 9 (0-10 scale)
+    const trlMatch = String(target.trlLevel || "").match(/\d+/);
+    const currentTrl = trlMatch ? parseInt(trlMatch[0], 10) : 1;
+    const rawGap = ((9 - Math.min(9, Math.max(1, currentTrl))) / 8) * 10;
+    const specificEgs = Math.round(rawGap * 100) / 100;
+
+    return {
+      isSpecific: true,
+      startupName: target.companyName || "Venture",
+      industry: industryName,
+      trlLevel: target.trlLevel ? `TRL ${currentTrl}` : "TRL 1",
+      currentTrl,
+      
+      idi: specificIdi,
+      idiLabel: `Ventures in ${industryName}`,
+      idiBadge: `${industryName} Cluster`,
+      idiTag: `${target.companyName} Sector Peers`,
+      idiTooltip: `${specificIdi} Ventures in ${industryName}`,
+      
+      si: specificSi,
+      siLabel: "Connected Enablers & Mentors",
+      siBadge: target.supportProvider ? target.supportProvider : "Enabler Backing",
+      siTag: `${specificSi} Support Links`,
+      siTooltip: `${specificSi} Linked Enablers & Mentors`,
+      
+      ebs: specificEbs,
+      ebsLabel: "Venture Ecosystem Score",
+      ebsBadge: "Scale 0-10",
+      ebsTag: specificEbs >= 7 ? "High Backing" : specificEbs >= 4 ? "Balanced Backing" : "Emerging Network",
+      ebsTooltip: `${specificEbs} / 10 (${specificEbs >= 7 ? "High Backing" : specificEbs >= 4 ? "Balanced Backing" : "Emerging Network"})`,
+      
+      egs: specificEgs,
+      egsLabel: `Deficit to Commercial Scale (TRL 9)`,
+      egsBadge: `TRL ${currentTrl} Stage`,
+      egsTag: specificEgs <= 2 ? "Near Commercial Scale" : specificEgs <= 5 ? "Prototype Phase" : "Concept Stage",
+      egsTooltip: `${specificEgs} / 10 (Current: TRL ${currentTrl})`,
+    };
+  }, [selectedStartup, startups, globalMetrics, startupRankingDetails]);
+
   const fetchGlobalMetrics = async () => {
     try {
       const response = await fetch(`${getBackendUrl()}/api/metrics/dashboard`, {
@@ -1499,6 +1638,23 @@ export default function StartupDashboard({ openAddMethodModal }) {
       }
 
       await fetchSingleStartupEngagementData(startupId);
+
+      // Also fetch ranking details for specific scores
+      try {
+        const rankingRes = await fetch(`${getBackendUrl()}/api/rankings/${startupId}`, {
+          headers: getAuthHeaders(),
+          credentials: "include",
+        });
+        if (rankingRes.ok) {
+          const rankingData = await rankingRes.json();
+          setStartupRankingDetails((prev) => ({
+            ...prev,
+            [startupId]: rankingData,
+          }));
+        }
+      } catch (rankingErr) {
+        console.warn("Could not load ranking details for startup:", startupId, rankingErr);
+      }
     } catch (error) {
       console.error(`Error fetching data for startup ID ${startupId}:`, error);
       setError("Failed to load startup data.");
@@ -2569,25 +2725,33 @@ export default function StartupDashboard({ openAddMethodModal }) {
         </div>
 
         {activeFilter === "Metrics" ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {/* IDI Chart */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all flex flex-col h-64">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-gray-800">Innovation Density (IDI)</h3>
-                  <TooltipInfo type="IDI" size="xs" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-8 min-h-[calc(100vh-210px)] lg:h-[calc(100dvh-210px)] lg:grid-rows-2">
+            {/* IDI Chart - Window Pane 1 (Top-Left) */}
+            <div className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-200/90 p-5 sm:p-6 transition-all flex flex-col justify-between h-full min-h-[340px] lg:min-h-0">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">Innovation Density (IDI)</h3>
+                  <TooltipInfo
+                    type="IDI"
+                    size="xs"
+                    position="bottom-left"
+                    currentValue={currentMetrics.idiTooltip}
+                  />
                 </div>
-                <span className="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">Regional</span>
+                <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+                  {currentMetrics.idiBadge}
+                </span>
               </div>
-              <div className="flex-1 w-full relative">
+              <div className="flex-1 w-full min-h-[160px] relative flex items-center justify-center my-2">
                 <Bar
                   data={{
-                    labels: ['IDI'],
+                    labels: [currentMetrics.isSpecific ? currentMetrics.startupName : 'Innovation Density'],
                     datasets: [{
                       label: 'Value',
-                      data: [globalMetrics.idi],
+                      data: [currentMetrics.idi],
                       backgroundColor: '#4f46e5',
-                      borderRadius: 6
+                      borderRadius: 8,
+                      maxBarThickness: 96,
                     }]
                   }}
                   options={{
@@ -2595,33 +2759,53 @@ export default function StartupDashboard({ openAddMethodModal }) {
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                      y: { beginAtZero: true, grid: { display: false } },
+                      y: { 
+                        beginAtZero: true, 
+                        grid: { color: '#f3f4f6' },
+                        ticks: { font: { size: 11 }, color: '#9ca3af' }
+                      },
                       x: { display: false, grid: { display: false } }
                     }
                   }}
                 />
               </div>
-              <p className="text-2xl font-bold text-center text-indigo-600 mt-2">{globalMetrics.idi}</p>
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 font-medium">{currentMetrics.idiLabel}</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-indigo-600">{currentMetrics.idi}</p>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  {currentMetrics.idiTag}
+                </span>
+              </div>
             </div>
 
-            {/* SI Chart */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all flex flex-col h-64">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-gray-800">Support Index (SI)</h3>
-                  <TooltipInfo type="SI" size="xs" />
+            {/* SI Chart - Window Pane 2 (Top-Right) */}
+            <div className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-200/90 p-5 sm:p-6 transition-all flex flex-col justify-between h-full min-h-[340px] lg:min-h-0">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">Support Index (SI)</h3>
+                  <TooltipInfo
+                    type="SI"
+                    size="xs"
+                    position="bottom-left"
+                    currentValue={currentMetrics.siTooltip}
+                  />
                 </div>
-                <span className="text-[10px] font-semibold text-sky-600 bg-sky-50 px-2 py-0.5 rounded">Enablers</span>
+                <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+                  {currentMetrics.siBadge}
+                </span>
               </div>
-              <div className="flex-1 w-full relative">
+              <div className="flex-1 w-full min-h-[160px] relative flex items-center justify-center my-2">
                 <Bar
                   data={{
-                    labels: ['SI'],
+                    labels: [currentMetrics.isSpecific ? currentMetrics.startupName : 'Support Index'],
                     datasets: [{
                       label: 'Value',
-                      data: [globalMetrics.si],
+                      data: [currentMetrics.si],
                       backgroundColor: '#0ea5e9',
-                      borderRadius: 6
+                      borderRadius: 8,
+                      maxBarThickness: 96,
                     }]
                   }}
                   options={{
@@ -2629,30 +2813,49 @@ export default function StartupDashboard({ openAddMethodModal }) {
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                      y: { beginAtZero: true, grid: { display: false } },
+                      y: { 
+                        beginAtZero: true, 
+                        grid: { color: '#f3f4f6' },
+                        ticks: { font: { size: 11 }, color: '#9ca3af' }
+                      },
                       x: { display: false, grid: { display: false } }
                     }
                   }}
                 />
               </div>
-              <p className="text-2xl font-bold text-center text-sky-500 mt-2">{globalMetrics.si}</p>
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 font-medium">{currentMetrics.siLabel}</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-sky-600">{currentMetrics.si}</p>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-100">
+                  {currentMetrics.siTag}
+                </span>
+              </div>
             </div>
 
-            {/* EBS Chart (Gauge) */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all flex flex-col h-64">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-gray-800">Ecosystem Balance (EBS)</h3>
-                  <TooltipInfo type="EBS" size="xs" />
+            {/* EBS Chart - Window Pane 3 (Bottom-Left) */}
+            <div className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-200/90 p-5 sm:p-6 transition-all flex flex-col justify-between h-full min-h-[340px] lg:min-h-0">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">Ecosystem Balance (EBS)</h3>
+                  <TooltipInfo
+                    type="EBS"
+                    size="xs"
+                    position="bottom-left"
+                    currentValue={currentMetrics.ebsTooltip}
+                  />
                 </div>
-                <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Scale 0-10</span>
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+                  {currentMetrics.ebsBadge}
+                </span>
               </div>
-              <div className="flex-1 w-full relative flex items-center justify-center pt-8">
+              <div className="flex-1 w-full min-h-[160px] relative flex items-center justify-center my-2">
                 <Doughnut
                   data={{
                     labels: ['Score', 'Remaining'],
                     datasets: [{
-                      data: [globalMetrics.ebs, Math.max(0, 10 - globalMetrics.ebs)],
+                      data: [currentMetrics.ebs, Math.max(0, 10 - currentMetrics.ebs)],
                       backgroundColor: ['#10b981', '#f3f4f6'],
                       borderWidth: 0
                     }]
@@ -2662,31 +2865,52 @@ export default function StartupDashboard({ openAddMethodModal }) {
                     maintainAspectRatio: false,
                     circumference: 180,
                     rotation: -90,
-                    cutout: '75%',
+                    cutout: '76%',
                     plugins: { legend: { display: false }, tooltip: { filter: (item) => item.dataIndex === 0 } }
                   }}
                 />
-                <div className="absolute inset-0 flex items-end justify-center pb-6">
-                  <p className="text-3xl font-bold text-emerald-500">{globalMetrics.ebs}</p>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-8">
+                  <span className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-emerald-600 tracking-tight">
+                    {currentMetrics.ebs}
+                  </span>
+                  <span className="text-[11px] font-semibold text-emerald-700/80 uppercase tracking-wider mt-1">
+                    Scale 0–10
+                  </span>
                 </div>
+              </div>
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 font-medium">{currentMetrics.ebsLabel}</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{currentMetrics.ebs}</p>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
+                  {currentMetrics.ebsTag}
+                </span>
               </div>
             </div>
 
-            {/* EGS Chart (Gauge) */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all flex flex-col h-64">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-gray-800">Growth Gap (EGS)</h3>
-                  <TooltipInfo type="EGS" size="xs" />
+            {/* EGS Chart - Window Pane 4 (Bottom-Right) */}
+            <div className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-200/90 p-5 sm:p-6 transition-all flex flex-col justify-between h-full min-h-[340px] lg:min-h-0">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-gray-900 truncate">Growth Gap (EGS)</h3>
+                  <TooltipInfo
+                    type="EGS"
+                    size="xs"
+                    position="bottom-left"
+                    currentValue={currentMetrics.egsTooltip}
+                  />
                 </div>
-                <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">Scale 0-10</span>
+                <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-100 px-2.5 py-1 rounded-full whitespace-nowrap shrink-0">
+                  {currentMetrics.egsBadge}
+                </span>
               </div>
-              <div className="flex-1 w-full relative flex items-center justify-center pt-8">
+              <div className="flex-1 w-full min-h-[160px] relative flex items-center justify-center my-2">
                 <Doughnut
                   data={{
                     labels: ['Score', 'Remaining'],
                     datasets: [{
-                      data: [globalMetrics.egs, Math.max(0, 10 - globalMetrics.egs)],
+                      data: [currentMetrics.egs, Math.max(0, 10 - currentMetrics.egs)],
                       backgroundColor: ['#f59e0b', '#f3f4f6'],
                       borderWidth: 0
                     }]
@@ -2696,13 +2920,27 @@ export default function StartupDashboard({ openAddMethodModal }) {
                     maintainAspectRatio: false,
                     circumference: 180,
                     rotation: -90,
-                    cutout: '75%',
+                    cutout: '76%',
                     plugins: { legend: { display: false }, tooltip: { filter: (item) => item.dataIndex === 0 } }
                   }}
                 />
-                <div className="absolute inset-0 flex items-end justify-center pb-6">
-                  <p className="text-3xl font-bold text-amber-500">{globalMetrics.egs}</p>
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-8">
+                  <span className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-amber-600 tracking-tight">
+                    {currentMetrics.egs}
+                  </span>
+                  <span className="text-[11px] font-semibold text-amber-700/80 uppercase tracking-wider mt-1">
+                    Scale 0–10
+                  </span>
                 </div>
+              </div>
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 font-medium">{currentMetrics.egsLabel}</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-amber-600">{currentMetrics.egs}</p>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-100">
+                  {currentMetrics.egsTag}
+                </span>
               </div>
             </div>
           </div>

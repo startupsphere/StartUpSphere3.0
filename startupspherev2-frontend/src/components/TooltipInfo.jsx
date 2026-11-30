@@ -178,31 +178,114 @@ export const TOOLTIP_PRESETS = {
   },
   IDI: {
     title: "Innovation Density Index (IDI)",
-    badge: "Ecosystem Metric",
+    badge: "Regional Innovation Density",
+    scale: "Cumulative Venture Count",
     summary:
-      "Measures the concentration and velocity of active startups, research spin-offs, and tech ventures per geographic cluster.",
-    guidance: "Higher values indicate a dense, fertile cluster of innovation and startup creation.",
+      "Measures the geographical density and concentration of active startups, research spin-offs, and commercial ventures within the regional ecosystem.",
+    formula: "Total Registered Startups + Total Active SMEs",
+    interpretation:
+      "Higher counts indicate a dense, fertile cluster of innovation where startups can collaborate, attract investment, and access local talent.",
+    sections: [
+      {
+        stage: "Startups & Spin-Offs",
+        desc: "High-growth tech companies and university research ventures",
+        color: "bg-indigo-600",
+      },
+      {
+        stage: "SMEs & Enterprises",
+        desc: "Commercial small-to-medium businesses integrated in the innovation network",
+        color: "bg-indigo-400",
+      },
+    ],
+    guidance:
+      "Use IDI to evaluate regional innovation activity and compare startup density across provinces or cities.",
   },
   SI: {
     title: "Support Index (SI)",
-    badge: "Infrastructure Metric",
+    badge: "Institutional Enablers",
+    scale: "Total Active Enablers",
     summary:
-      "Assesses the accessibility, capacity, and distribution of incubators, accelerators, HEI labs, and venture facilitators.",
-    guidance: "Higher values signal strong backing infrastructure for growing founders.",
+      "Assesses the availability and capacity of institutional support bodies dedicated to accelerating, incubating, funding, and mentoring founders.",
+    formula: "Incubators (TBIs) + HEI Labs + Government Agencies + Research Institutes",
+    interpretation:
+      "A higher Support Index signals strong backing infrastructure, ensuring founders have access to prototyping facilities, mentorship, and grants.",
+    sections: [
+      {
+        stage: "Incubators & Accelerators",
+        desc: "TBIs providing incubation, office space, mentorship, and investor demo days",
+        color: "bg-sky-500",
+      },
+      {
+        stage: "Higher Education (HEI) Labs",
+        desc: "University research labs, fabrication labs, and intellectual property offices",
+        color: "bg-sky-400",
+      },
+      {
+        stage: "Government Agencies",
+        desc: "Public grant providers and regulatory bodies (DOST, DTI, DICT, R&D institutes)",
+        color: "bg-sky-300",
+      },
+    ],
+    guidance:
+      "Track SI to ensure the regional ecosystem has adequate support organizations relative to growing startup demand.",
   },
   EBS: {
     title: "Ecosystem Balance Score (EBS)",
-    badge: "Health Gauge 0–10",
+    badge: "Supply vs Demand Equilibrium",
+    scale: "Scale 0–10 Ratio",
     summary:
-      "Measures structural harmony between startup demand and available institutional resources. 7+ indicates optimal equilibrium.",
-    guidance: "Healthy balance ensures startups have continuous access to capital and mentorship without bottlenecks.",
+      "Evaluates structural harmony between startup demand (ventures needing assistance) and available institutional support resources.",
+    formula: "Total Startups ÷ Total Support Entities",
+    interpretation:
+      "Reflects the load ratio: how many startups each support organization handles. Scores between 1.0 and 4.0 indicate optimal balance without bottlenecks.",
+    sections: [
+      {
+        stage: "1.0 – 4.0 (Optimal Equilibrium)",
+        desc: "Healthy balance; support organizations have sufficient capacity for dedicated mentorship",
+        color: "bg-emerald-500",
+      },
+      {
+        stage: "4.0 – 7.0 (Moderate Strain)",
+        desc: "High startup demand; incubators and labs are nearing full operational capacity",
+        color: "bg-amber-500",
+      },
+      {
+        stage: "> 7.0 (Support Bottleneck)",
+        desc: "Too many startups per enabler; founders may face delays accessing facilities and grants",
+        color: "bg-rose-500",
+      },
+    ],
+    guidance:
+      "A balanced score (3.0–4.0) means founders get meaningful support without incubators being overloaded.",
   },
   EGS: {
-    title: "Ecosystem Gap Score (EGS)",
-    badge: "Friction Gauge 0–10",
+    title: "Growth Gap / Ecosystem Gap (EGS)",
+    badge: "Support Coverage Ratio",
+    scale: "Scale 0–10 Ratio",
     summary:
-      "Identifies unaddressed deficits across early-stage seed funding, regulatory barriers, and technical talent pipelines.",
-    guidance: "Lower scores represent a frictionless environment with fewer unmet structural needs.",
+      "Measures the support coverage per venture (the inverse of EBS), identifying whether enabler capacity matches new venture formation.",
+    formula: "Total Support Entities ÷ Total Startups (= 1 ÷ EBS)",
+    interpretation:
+      "Measures coverage density. A score of 0.25 to 0.33 indicates approximately 1 support enabler for every 3 to 4 startups in the ecosystem.",
+    sections: [
+      {
+        stage: "0.25 – 0.50 (Healthy Coverage)",
+        desc: "Sufficient enabler bandwidth, mentor hours, and incubation seats per venture",
+        color: "bg-amber-500",
+      },
+      {
+        stage: "< 0.15 (Coverage Deficit)",
+        desc: "Critical deficit in incubators and seed funding relative to venture creation volume",
+        color: "bg-rose-500",
+      },
+      {
+        stage: "> 0.50 (High Support Surplus)",
+        desc: "Abundant enabler infrastructure with immediate capacity for incoming founders",
+        color: "bg-emerald-500",
+      },
+    ],
+    guidance:
+      "Higher values represent readily accessible support resources for any newly registered venture.",
   },
   BIR: {
     title: "Government Certified",
@@ -756,6 +839,11 @@ export default function TooltipInfo({
                   >
                     <span>{resolvedTitle}</span>
                   </h2>
+                  {preset?.scale && (
+                    <span className="text-xs font-medium text-blue-200/80 block mt-0.5">
+                      Measurement Scale: {preset.scale}
+                    </span>
+                  )}
                   <p className="text-xs sm:text-sm text-blue-100/90 mt-1 max-w-xl leading-relaxed">
                     {preset?.summary || resolvedSummary}
                   </p>
@@ -763,6 +851,26 @@ export default function TooltipInfo({
 
                 {/* Modal Body with Purpose and Breakdown */}
                 <div className="p-5 sm:p-6 overflow-y-auto space-y-4 max-h-[62vh] flex-1">
+                  {/* Current Value if provided */}
+                  {currentValue && (
+                    <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-blue-50/80 border border-blue-100 text-xs">
+                      <span className="font-semibold text-blue-950">Current Value:</span>
+                      <span className="font-bold text-blue-700 text-sm">{currentValue}</span>
+                    </div>
+                  )}
+
+                  {/* Formula Box if present */}
+                  {preset?.formula && (
+                    <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                        Calculation Formula
+                      </span>
+                      <p className="font-mono text-xs font-semibold text-blue-700 leading-snug">
+                        {preset.formula}
+                      </p>
+                    </div>
+                  )}
+
                   {/* Purpose & Objective Box */}
                   <div className="bg-gradient-to-br from-blue-50/80 to-indigo-50/50 border border-blue-100 rounded-xl p-4">
                     <div className="flex items-center gap-2 mb-1.5">
@@ -839,7 +947,7 @@ export default function TooltipInfo({
                   )}
 
                   {/* How to Interpret / Guidance Box */}
-                  {preset?.guidance && (
+                  {(preset?.guidance || preset?.interpretation) && (
                     <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
                       <Info className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                       <div>
@@ -847,7 +955,7 @@ export default function TooltipInfo({
                           How to Interpret & Actionable Insights
                         </h5>
                         <p className="text-xs text-amber-900/90 mt-0.5 leading-relaxed">
-                          {preset.guidance}
+                          {preset.guidance || preset.interpretation}
                         </p>
                       </div>
                     </div>

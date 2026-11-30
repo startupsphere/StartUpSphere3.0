@@ -1013,19 +1013,19 @@ export default function VentureLeaderboardRanking() {
             : Math.min(95, (v.viewsCount || 0) * 2 + 15)
         ))));
 
-        // Weighted Points (Balanced official backend formula: 25% each pillar)
-        const growthPts = (vGrowth * 0.25).toFixed(1);
-        const investPts = (vInvestment * 0.25).toFixed(1);
-        const ecoPts = (vEcosystem * 0.25).toFixed(1);
-        const engagePts = (vEngagement * 0.25).toFixed(1);
+        // Weighted Points (Standard composite formula: Growth 30%, Investment 30%, Ecosystem 20%, Engagement 20%)
+        const growthPts = (vGrowth * 0.30).toFixed(1);
+        const investPts = (vInvestment * 0.30).toFixed(1);
+        const ecoPts = (vEcosystem * 0.20).toFixed(1);
+        const engagePts = (vEngagement * 0.20).toFixed(1);
         const calculatedComposite = (Number(growthPts) + Number(investPts) + Number(ecoPts) + Number(engagePts)).toFixed(1);
 
         // Radar Data
         const radarData = [
-          { subject: "Growth (25%)", Venture: vGrowth, EcosystemAvg: ecosystemAverages.growth, fullMark: 100 },
-          { subject: "Capital (25%)", Venture: vInvestment, EcosystemAvg: ecosystemAverages.investment, fullMark: 100 },
-          { subject: "Readiness (25%)", Venture: vEcosystem, EcosystemAvg: ecosystemAverages.ecosystem, fullMark: 100 },
-          { subject: "Engagement (25%)", Venture: vEngagement, EcosystemAvg: ecosystemAverages.engagement, fullMark: 100 },
+          { subject: "Growth (30%)", Venture: vGrowth, EcosystemAvg: ecosystemAverages.growth, fullMark: 100 },
+          { subject: "Capital (30%)", Venture: vInvestment, EcosystemAvg: ecosystemAverages.investment, fullMark: 100 },
+          { subject: "Readiness (20%)", Venture: vEcosystem, EcosystemAvg: ecosystemAverages.ecosystem, fullMark: 100 },
+          { subject: "Engagement (20%)", Venture: vEngagement, EcosystemAvg: ecosystemAverages.engagement, fullMark: 100 },
         ];
 
         // Benchmark Bar Data
@@ -1058,10 +1058,10 @@ export default function VentureLeaderboardRanking() {
 
         // Weight Pie Data
         const pieData = [
-          { name: "Growth (25%)", value: 25, color: "#3b82f6", score: vGrowth, earned: growthPts },
-          { name: "Capital (25%)", value: 25, color: "#8b5cf6", score: vInvestment, earned: investPts },
-          { name: "Readiness (25%)", value: 25, color: "#ec4899", score: vEcosystem, earned: ecoPts },
-          { name: "Engagement (25%)", value: 25, color: "#f59e0b", score: vEngagement, earned: engagePts },
+          { name: "Growth (30%)", value: 30, color: "#3b82f6", score: vGrowth, earned: growthPts },
+          { name: "Capital (30%)", value: 30, color: "#8b5cf6", score: vInvestment, earned: investPts },
+          { name: "Readiness (20%)", value: 20, color: "#ec4899", score: vEcosystem, earned: ecoPts },
+          { name: "Engagement (20%)", value: 20, color: "#f59e0b", score: vEngagement, earned: engagePts },
         ];
 
         const totalEcosystemCount = Math.max(topStartups.length, myStartups.length, 1);
@@ -1237,7 +1237,7 @@ export default function VentureLeaderboardRanking() {
                           <TrendingUp className="w-3.5 h-3.5" />
                         </div>
                         <div className="text-xl font-black text-gray-900">{vGrowth}<span className="text-xs font-normal text-gray-500">/100</span></div>
-                        <div className="text-[11px] text-blue-600 font-semibold mt-0.5">Weighted: {growthPts} pts (25%)</div>
+                        <div className="text-[11px] text-blue-600 font-semibold mt-0.5">Weighted: {growthPts} pts (30%)</div>
                       </div>
 
                       <div className="p-3.5 rounded-xl bg-purple-50/70 border border-purple-100">
@@ -1246,7 +1246,7 @@ export default function VentureLeaderboardRanking() {
                           <DollarSign className="w-3.5 h-3.5" />
                         </div>
                         <div className="text-xl font-black text-gray-900">{vInvestment}<span className="text-xs font-normal text-gray-500">/100</span></div>
-                        <div className="text-[11px] text-purple-600 font-semibold mt-0.5">Weighted: {investPts} pts (25%)</div>
+                        <div className="text-[11px] text-purple-600 font-semibold mt-0.5">Weighted: {investPts} pts (30%)</div>
                       </div>
 
                       <div className="p-3.5 rounded-xl bg-pink-50/70 border border-pink-100">
@@ -1255,7 +1255,7 @@ export default function VentureLeaderboardRanking() {
                           <Layers className="w-3.5 h-3.5" />
                         </div>
                         <div className="text-xl font-black text-gray-900">{vEcosystem}<span className="text-xs font-normal text-gray-500">/100</span></div>
-                        <div className="text-[11px] text-pink-600 font-semibold mt-0.5">Weighted: {ecoPts} pts (25%)</div>
+                        <div className="text-[11px] text-pink-600 font-semibold mt-0.5">Weighted: {ecoPts} pts (20%)</div>
                       </div>
 
                       <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
@@ -1264,7 +1264,7 @@ export default function VentureLeaderboardRanking() {
                           <Users className="w-3.5 h-3.5" />
                         </div>
                         <div className="text-xl font-black text-gray-900">{vEngagement}<span className="text-xs font-normal text-gray-500">/100</span></div>
-                        <div className="text-[11px] text-amber-600 font-semibold mt-0.5">Weighted: {engagePts} pts (25%)</div>
+                        <div className="text-[11px] text-amber-600 font-semibold mt-0.5">Weighted: {engagePts} pts (20%)</div>
                       </div>
                     </div>
 
@@ -1414,7 +1414,7 @@ export default function VentureLeaderboardRanking() {
                                 <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
                                 <span>Growth Velocity</span>
                               </td>
-                              <td className="px-4 py-3 font-semibold text-blue-600">25%</td>
+                              <td className="px-4 py-3 font-semibold text-blue-600">30%</td>
                               <td className="px-4 py-3 text-gray-600">
                                 Growth rate: {v.averageStartupGrowthRate || 0}% • Annual Revenue: ₱{Number(v.annualRevenue || v.revenue || 0).toLocaleString()} • Team: {v.numberOfEmployees || "Early"}
                               </td>
@@ -1426,7 +1426,7 @@ export default function VentureLeaderboardRanking() {
                                 <DollarSign className="w-3.5 h-3.5 text-purple-600" />
                                 <span>Capital & Funding</span>
                               </td>
-                              <td className="px-4 py-3 font-semibold text-purple-600">25%</td>
+                              <td className="px-4 py-3 font-semibold text-purple-600">30%</td>
                               <td className="px-4 py-3 text-gray-600">
                                 Total funding: ₱{Number(v.totalStartupFundingReceived || 0).toLocaleString()} • Closed rounds: {v.numberOfFundingRounds || 0} • Paid-up: ₱{Number(v.paidUpCapital || 0).toLocaleString()}
                               </td>
@@ -1438,7 +1438,7 @@ export default function VentureLeaderboardRanking() {
                                 <Layers className="w-3.5 h-3.5 text-pink-600" />
                                 <span>Tech Readiness & Compliance</span>
                               </td>
-                              <td className="px-4 py-3 font-semibold text-pink-600">25%</td>
+                              <td className="px-4 py-3 font-semibold text-pink-600">20%</td>
                               <td className="px-4 py-3 text-gray-600">
                                 TRL Level {v.trlNum || 1} • Agency: {v.registrationAgency || (v.isGovernmentRegistered ? "Govt Reg" : "Pending")} • Subsidies: ₱{Number(v.amountOfGovernmentGrantsOrSubsidiesReceived || 0).toLocaleString()}
                               </td>
@@ -1450,7 +1450,7 @@ export default function VentureLeaderboardRanking() {
                                 <Users className="w-3.5 h-3.5 text-amber-600" />
                                 <span>Community & Public Engagement</span>
                               </td>
-                              <td className="px-4 py-3 font-semibold text-amber-600">25%</td>
+                              <td className="px-4 py-3 font-semibold text-amber-600">20%</td>
                               <td className="px-4 py-3 text-gray-600">
                                 Platform views: {v.viewsCount || 0} • Social followers: {v.facebookFollowers || 0} • Inquiries active
                               </td>

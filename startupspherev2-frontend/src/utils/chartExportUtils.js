@@ -1030,10 +1030,15 @@ function drawReportMetaBox(doc, title, editionDate, description, startY = 42) {
   doc.setDrawColor(203, 213, 225);
   doc.roundedRect(14, startY, 182, 17, 2, 2, "FD");
 
+  const recentEdition = editionDate || new Date().toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric"
+  });
+
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(30, 41, 59);
-  doc.text(`${title} • Edition: ${editionDate || "Current"}`, 18, startY + 5.5);
+  doc.text(`${title} • Edition: ${recentEdition}`, 18, startY + 5.5);
 
   doc.setFontSize(7.5);
   doc.setFont("helvetica", "normal");
@@ -1045,7 +1050,7 @@ function drawReportMetaBox(doc, title, editionDate, description, startY = 42) {
   doc.setFont("helvetica", "italic");
   doc.setTextColor(148, 163, 184);
   doc.text(
-    `Generated on: ${new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}`,
+    `Generated on: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`,
     192,
     startY + 5.5,
     { align: "right" }
@@ -1763,23 +1768,32 @@ export async function exportSpecificReportPdf(report, context = {}) {
   const logoDataUrl = await loadImageAsDataUrl(loginLogo);
   const doc = new jsPDF("p", "mm", "a4");
 
-  const titleLower = (report.title || "").toLowerCase();
-  const reportId = report.id;
+  const recentDate = new Date().toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric"
+  });
+  const reportWithRecentDate = {
+    ...report,
+    date: report.date || recentDate
+  };
+
+  const titleLower = (reportWithRecentDate.title || "").toLowerCase();
+  const reportId = reportWithRecentDate.id;
 
   if (reportId === 2 || titleLower.includes("funding")) {
-    buildFundingLandscapeReport(doc, report, context, logoDataUrl);
+    buildFundingLandscapeReport(doc, reportWithRecentDate, context, logoDataUrl);
   } else if (reportId === 3 || titleLower.includes("industry")) {
-    buildIndustryAnalysisReport(doc, report, context, logoDataUrl);
+    buildIndustryAnalysisReport(doc, reportWithRecentDate, context, logoDataUrl);
   } else if (reportId === 4 || titleLower.includes("regional")) {
-    buildRegionalPerformanceReport(doc, report, context, logoDataUrl);
+    buildRegionalPerformanceReport(doc, reportWithRecentDate, context, logoDataUrl);
   } else if (reportId === 5 || titleLower.includes("top performer") || titleLower.includes("spotlight")) {
-    buildTopPerformersReport(doc, report, context, logoDataUrl);
+    buildTopPerformersReport(doc, reportWithRecentDate, context, logoDataUrl);
   } else if (reportId === 6 || titleLower.includes("government")) {
-    buildGovernmentSupportReport(doc, report, context, logoDataUrl);
+    buildGovernmentSupportReport(doc, reportWithRecentDate, context, logoDataUrl);
   } else if (reportId === 1 || titleLower.includes("annual")) {
-    buildAnnualEcosystemReport(doc, report, context, logoDataUrl);
+    buildAnnualEcosystemReport(doc, reportWithRecentDate, context, logoDataUrl);
   } else {
-    buildGenericCustomReport(doc, report, context, logoDataUrl);
+    buildGenericCustomReport(doc, reportWithRecentDate, context, logoDataUrl);
   }
 
   drawPageFooters(doc);

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, Navigate } from "react-router-dom";
 import { getBackendUrl } from "../config/apiConfig";
 
 export default function ProtectedRoute() {
   const [isAuthenticated, setIsAuthenticated] = useState(null); 
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchAuthenticated = async () => {
@@ -47,8 +46,7 @@ export default function ProtectedRoute() {
   }
 
   if (!isAuthenticated) {
-    navigate("/");
-    return null;
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;

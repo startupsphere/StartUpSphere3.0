@@ -998,19 +998,23 @@ export default function AllStartupDashboard() {
   const fetchAvailableReports = async () => {
     setReportsLoading(true);
     try {
+      const recentDate = new Date().toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      });
       const reports = [
         {
           id: 1,
           title: "Annual Ecosystem Report",
           description: `Comprehensive analysis of all ${totalStartups} startups across ${industries.length} industries`,
-          date: "May 2025",
+          date: recentDate,
           type: "pdf",
         },
         {
           id: 2,
           title: "Funding Landscape",
           description: `Analysis of funding distribution across ${fundingData.length} startup stages`,
-          date: "April 2025",
+          date: recentDate,
           type: "pdf",
         },
         {
@@ -1019,21 +1023,21 @@ export default function AllStartupDashboard() {
           description: `Performance comparison of ${industries
             .slice(0, 3)
             .join(", ")} and other industries`,
-          date: "March 2025",
+          date: recentDate,
           type: "pdf",
         },
         {
           id: 4,
           title: "Regional Performance",
           description: `Startup distribution and performance across ${locationData.length} major regions`,
-          date: "February 2025",
+          date: recentDate,
           type: "pdf",
         },
         {
           id: 5,
           title: "Top Performers Spotlight",
           description: `Detailed analysis of top ${topStartups.length} performing startups`,
-          date: "January 2025",
+          date: recentDate,
           type: "pdf",
         },
         {
@@ -1041,7 +1045,7 @@ export default function AllStartupDashboard() {
           title: "Government Support Analysis",
           description:
             "Impact of government programs on startup growth and survival",
-          date: "December 2024",
+          date: recentDate,
           type: "pdf",
         },
       ];
@@ -3523,16 +3527,12 @@ export default function AllStartupDashboard() {
                       <p className="text-sm text-gray-600 mb-3">
                         {report.description}
                       </p>
-                      <div className="flex justify-between items-center">
-                        <p className="text-sm text-gray-500 flex items-center">
-                          <Calendar className="h-3 w-3 mr-1" />
-                          {report.date}
-                        </p>
+                      <div className="flex justify-end items-center mt-2 pt-2 border-t border-gray-100">
                         <button
-                          className="rounded-md p-2 flex items-center text-indigo-600 text-sm font-medium hover:text-indigo-800 hover:bg-indigo-200 cursor-pointer"
+                          className="rounded-md px-3 py-1.5 flex items-center text-indigo-600 text-sm font-semibold hover:text-indigo-800 hover:bg-indigo-100/70 transition-colors cursor-pointer"
                           onClick={() => downloadReport(report)}
                         >
-                          <Download className="h-4 w-4 mr-1" />
+                          <Download className="h-4 w-4 mr-1.5" />
                           Download
                         </button>
                       </div>

@@ -16,11 +16,11 @@ import java.util.stream.Collectors;
 @Service
 public class StartupRankingService {
 
-    // Score component weights: balanced composite overall performance (25% each)
-    private static final double GROWTH_WEIGHT = 0.25;
-    private static final double INVESTMENT_WEIGHT = 0.25;
-    private static final double ECOSYSTEM_WEIGHT = 0.25;
-    private static final double ENGAGEMENT_WEIGHT = 0.25;
+    // Score component weights: composite overall performance (Growth 30%, Investment 30%, Ecosystem 20%, Engagement 20%)
+    private static final double GROWTH_WEIGHT = 0.30;
+    private static final double INVESTMENT_WEIGHT = 0.30;
+    private static final double ECOSYSTEM_WEIGHT = 0.20;
+    private static final double ENGAGEMENT_WEIGHT = 0.20;
 
     // Normalization factors & benchmarks
     private static final double MAX_FUNDING = 100000000.0; // 100M PHP as max benchmark

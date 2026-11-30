@@ -733,6 +733,7 @@ public class StartupController {
     }
 
     @PutMapping("/{id:[0-9]+}/approve")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Startup> approveStartup(@PathVariable Long id) {
         try {
             Startup approvedStartup = startupService.approveStartup(id);
@@ -743,6 +744,7 @@ public class StartupController {
     }
 
     @PutMapping("/{id:[0-9]+}/reject")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Startup> rejectStartup(@PathVariable Long id) {
         try {
             Startup rejectedStartup = startupService.rejectStartup(id);
