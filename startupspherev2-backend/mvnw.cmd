@@ -40,8 +40,13 @@
 @SET __MVNW_ARG0_NAME__=
 @SET MVNW_USERNAME=
 @SET MVNW_PASSWORD=
-@IF EXIST "%~dp0.jdk" (
+@IF EXIST "%~dp0.jdk\bin\javac.exe" (
   SET "JAVA_HOME=%~dp0.jdk"
+)
+@IF NOT EXIST "%JAVA_HOME%\bin\javac.exe" (
+  FOR /F "usebackq delims=" %%J IN (`powershell -NoProfile -Command "$roots=@('C:\Program Files\Eclipse Adoptium','C:\Program Files\Java','C:\Program Files\Microsoft','C:\Program Files\JetBrains'); foreach($r in $roots){ if(Test-Path $r){ $f=Get-ChildItem -Path $r -Recurse -Filter javac.exe -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'jdk1\.8|jre' } | Select-Object -First 1; if($f){ (Split-Path (Split-Path $f.FullName -Parent) -Parent); break } } }"`) DO @(
+    IF EXIST "%%J\bin\javac.exe" SET "JAVA_HOME=%%J"
+  )
 )
 @IF NOT "%__MVNW_CMD__%"=="" (%__MVNW_CMD__% %*)
 @echo Cannot start maven from wrapper >&2 && exit /b 1
