@@ -340,7 +340,7 @@ export default function GroqAiChat({ currentUser, onClose }) {
         "   - **EBS (Ecosystem Balance Score)**: Health between startup demand and support resources (0-10 scale).\n" +
         "   - **EGS (Ecosystem Gap Score)**: Deficits in capital, mentorship, or regulatory backing (lower is better).\n" +
         "   - **Government Compliance**: State of BIR, SEC, and DTI registration.\n" +
-        "- Format tables and bullet lists cleanly for readability on all devices.";
+        "- Keep structured data concise and vertical-friendly (avoid ultra-wide tables; prefer clean lists or compact 2-4 column summaries).";
 
       // Security & Privacy: Limit AI context strictly to name and platform role.
       if (currentUser) {
@@ -458,31 +458,36 @@ export default function GroqAiChat({ currentUser, onClose }) {
         maxWidth: isMobile ? "100vw" : "420px",
       }}
     >
-      {/* Minimal Clean Header */}
-      <div className="px-4 py-3 bg-slate-900 border-b border-slate-800 text-white flex items-center justify-between relative z-10 flex-shrink-0">
-        <div className="flex items-center space-x-3 min-w-0">
+      {/* Uniform StartUpSphere Light Header */}
+      <div className="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between relative z-10 flex-shrink-0">
+        <div className="flex items-center space-x-2.5 min-w-0">
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition-colors cursor-pointer text-xs font-medium border border-slate-700"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-indigo-700 transition-colors cursor-pointer text-xs font-semibold border border-slate-200/90"
             aria-label="Back"
             title="Back"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
           </button>
 
-          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 flex-shrink-0">
-            <Bot className="h-4.5 w-4.5" />
+          <div
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-xs flex-shrink-0"
+            style={{ background: "linear-gradient(135deg, #2563eb 0%, #4338ca 100%)" }}
+          >
+            <Sparkles className="h-4 w-4 text-white" />
           </div>
 
           <div className="min-w-0">
-            <h3 className="font-semibold text-sm sm:text-base text-white tracking-tight leading-tight truncate">
-              AI Agent
+            <h3 className="font-bold text-sm text-slate-900 tracking-tight leading-tight truncate">
+              AI Assistant
             </h3>
-            <div className="flex items-center text-[11px] text-emerald-400 font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>
-              <span>Online</span>
+            <div className="flex items-center gap-1 mt-0.5">
+              <span className={`w-1.5 h-1.5 rounded-full ${isOffline ? "bg-rose-500" : "bg-emerald-500"}`}></span>
+              <span className={`text-[11px] font-semibold ${isOffline ? "text-rose-600" : "text-emerald-600"}`}>
+                {isOffline ? "Offline" : "Online"}
+              </span>
             </div>
           </div>
         </div>
@@ -491,20 +496,20 @@ export default function GroqAiChat({ currentUser, onClose }) {
           <button
             type="button"
             onClick={clearChat}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
             title="Clear Chat"
             aria-label="Clear Chat"
           >
-            <Trash2 className="h-4.5 w-4.5" />
+            <Trash2 className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             title="Close"
             aria-label="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
       </div>
@@ -517,46 +522,62 @@ export default function GroqAiChat({ currentUser, onClose }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-red-50 border-b border-red-200 text-red-700 text-xs font-medium flex-shrink-0"
+            className="flex items-center gap-2 px-4 py-2.5 bg-rose-50 border-b border-rose-200 text-rose-700 text-xs font-medium flex-shrink-0"
           >
-            <WifiOff className="h-3.5 w-3.5 flex-shrink-0 text-red-500" />
-            <span>Internet connection lost. Reconnect to use AI Agent.</span>
+            <WifiOff className="h-3.5 w-3.5 flex-shrink-0 text-rose-500" />
+            <span>Internet connection lost. Reconnect to use AI Assistant.</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Message List Container */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/50">
+      {/* Message List Container — Strict Vertical Scroll Only */}
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4 bg-slate-50/70">
         <AnimatePresence initial={false}>
           {messages.map((msg, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.2 }}
-              className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+              className={`flex min-w-0 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
-              <div className={`flex items-start max-w-[85%] space-x-2 ${msg.role === "user" ? "flex-row-reverse space-x-reverse" : "flex-row"}`}>
+              <div className={`flex items-start min-w-0 max-w-[92%] gap-2 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
                 {/* Avatar Icon */}
-                <div className={`h-8 w-8 rounded-full flex items-center justify-center shadow-sm flex-shrink-0 ${
-                  msg.role === "user" 
-                    ? "bg-indigo-600 text-white" 
-                    : "bg-gradient-to-br from-slate-900 to-indigo-900 text-white border border-slate-700"
-                }`}>
-                  {msg.role === "user" ? (
-                    <User className="h-4.5 w-4.5" />
-                  ) : (
-                    <Zap className="h-4 w-4 text-amber-400" />
-                  )}
-                </div>
+                {msg.role === "user" ? (
+                  <div
+                    className="h-8 w-8 rounded-full flex items-center justify-center shadow-xs flex-shrink-0 overflow-hidden text-white font-bold text-xs"
+                    style={
+                      currentUser?.profilePicture
+                        ? { backgroundColor: "#f1f5f9" }
+                        : { background: "linear-gradient(135deg, #2563eb 0%, #4338ca 100%)" }
+                    }
+                  >
+                    {currentUser?.profilePicture ? (
+                      <img src={currentUser.profilePicture} alt="You" className="w-full h-full object-cover" />
+                    ) : currentUser?.firstname ? (
+                      `${currentUser.firstname?.[0] ?? ""}${currentUser.lastname?.[0] ?? ""}`.toUpperCase()
+                    ) : (
+                      <User className="h-4 w-4 text-white" />
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    className="h-8 w-8 rounded-full flex items-center justify-center shadow-xs flex-shrink-0 text-white ring-2 ring-indigo-500/15"
+                    style={{ background: "linear-gradient(135deg, #2563eb 0%, #4338ca 100%)" }}
+                  >
+                    <Sparkles className="h-4 w-4 text-white" />
+                  </div>
+                )}
 
-                {/* Message Bubble */}
-                <div className={`p-3 rounded-2xl shadow-sm text-sm leading-relaxed border ${
-                  msg.role === "user" 
-                    ? "bg-indigo-600 text-white border-indigo-600 rounded-tr-none" 
-                    : "bg-white text-gray-800 border-gray-100 rounded-tl-none"
-                }`}>
-                  <div className="space-y-1">
+                {/* Message Bubble — Vertical Wrap Only */}
+                <div
+                  className={`min-w-0 max-w-full overflow-x-hidden break-words [overflow-wrap:anywhere] px-3.5 py-3 rounded-2xl shadow-2xs text-[13px] leading-relaxed border ${
+                    msg.role === "user"
+                      ? "bg-indigo-600 text-white border-indigo-600 rounded-tr-sm"
+                      : "bg-white text-slate-700 border-slate-200/80 rounded-tl-sm"
+                  }`}
+                >
+                  <div className="space-y-1 min-w-0 max-w-full">
                     {renderFormattedContent(msg.content, msg.role)}
                   </div>
                 </div>
@@ -571,12 +592,15 @@ export default function GroqAiChat({ currentUser, onClose }) {
               animate={{ opacity: 1, y: 0 }}
               className="flex justify-start"
             >
-              <div className="flex items-start max-w-[85%] space-x-2">
-                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-slate-900 to-indigo-900 text-amber-400 border border-slate-700 flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <Zap className="h-4 w-4 animate-pulse text-amber-300" />
+              <div className="flex items-start max-w-[92%] gap-2">
+                <div
+                  className="h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 shadow-xs text-white ring-2 ring-indigo-500/15"
+                  style={{ background: "linear-gradient(135deg, #2563eb 0%, #4338ca 100%)" }}
+                >
+                  <Sparkles className="h-4 w-4 animate-pulse text-white" />
                 </div>
-                <div className="bg-white text-gray-500 border border-gray-100 p-3 rounded-2xl rounded-tl-none shadow-sm flex items-center space-x-2">
-                  <span className="text-xs text-gray-500 font-medium">AI Agent is thinking</span>
+                <div className="bg-white text-slate-500 border border-slate-200/80 px-3.5 py-3 rounded-2xl rounded-tl-sm shadow-2xs flex items-center space-x-2">
+                  <span className="text-xs text-slate-500 font-medium">AI Assistant is thinking</span>
                   <div className="flex space-x-1">
                     <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
                     <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
@@ -591,36 +615,36 @@ export default function GroqAiChat({ currentUser, onClose }) {
       </div>
 
       {/* Footer Input Area */}
-      <form onSubmit={handleSend} className="p-3.5 sm:p-4 bg-white border-t border-gray-200 flex items-center space-x-2 shadow-[0_-4px_15px_rgba(0,0,0,0.03)]">
+      <form onSubmit={handleSend} className="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
         <button
           type="button"
           onClick={clearChat}
-          className="h-10 w-10 sm:h-11 sm:w-11 flex items-center justify-center rounded-xl bg-gray-50 text-gray-600 hover:bg-red-500 hover:text-white hover:border-red-600 transition-all cursor-pointer border border-gray-300 shadow-sm flex-shrink-0"
+          className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-50 text-slate-500 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-all cursor-pointer border border-slate-200 flex-shrink-0"
           title="Reset Conversation"
         >
-          <RotateCcw className="h-4.5 w-4.5 stroke-[2.2]" />
+          <RotateCcw className="h-4 w-4 stroke-[2.2]" />
         </button>
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={isOffline ? "No internet connection..." : "Ask AI Agent..."}
+          placeholder={isOffline ? "No internet connection..." : "Ask AI Assistant..."}
           disabled={loading || isOffline}
-          className="flex-1 px-3.5 py-2.5 sm:px-4 sm:py-3 bg-gray-50/70 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 focus:bg-white disabled:opacity-50 transition-all shadow-inner font-medium"
+          className="flex-1 min-w-0 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white disabled:opacity-50 transition-all"
         />
         <button
           type="submit"
           disabled={!input.trim() || loading || isOffline}
-          className={`h-10 w-10 sm:h-11 sm:w-11 flex items-center justify-center rounded-xl transition-all cursor-pointer shadow-md flex-shrink-0 border ${
+          className={`h-10 w-10 flex items-center justify-center rounded-xl transition-all cursor-pointer flex-shrink-0 border ${
             !input.trim() || loading || isOffline
-              ? "bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed shadow-none"
-              : "bg-indigo-600 hover:bg-indigo-700 border-indigo-700 shadow-indigo-200/50"
+              ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+              : "bg-indigo-600 hover:bg-indigo-700 border-indigo-600 text-white shadow-xs"
           }`}
           title={isOffline ? "No internet connection" : "Send Message"}
         >
           {isOffline
-            ? <WifiOff className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-gray-400" />
-            : <Send className={`h-4.5 w-4.5 sm:h-5 sm:w-5 stroke-[2.2] ${!input.trim() || loading ? "text-gray-400" : "text-white"}`} />
+            ? <WifiOff className="h-4 w-4 text-slate-400" />
+            : <Send className={`h-4 w-4 stroke-[2.2] ${!input.trim() || loading ? "text-slate-400" : "text-white"}`} />
           }
         </button>
       </form>
@@ -643,44 +667,84 @@ function renderFormattedContent(text, role) {
 
   const flushTable = (keyPrefix) => {
     if (tableBuffer.length === 0) return;
-    
-    // Parse table rows
+
+    // Parse markdown table rows (skipping separator row like |---|---|)
     const rows = tableBuffer
-      .filter((r) => !r.match(/^\|\s*[-:]+[-| :]*\|$/)) // Filter out markdown separator line
+      .filter((r) => !r.match(/^\|\s*[-:]+[-| :]*\|$/))
       .map((r) => {
-        return r
-          .split("|")
-          .map((c) => c.trim())
-          .filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
-      });
+        const parts = r.split("|").map((c) => c.trim());
+        return parts.slice(1, parts.length - 1);
+      })
+      .filter((r) => r.length > 0);
 
     if (rows.length > 0) {
       const headerRow = rows[0];
       const bodyRows = rows.slice(1);
+
+      // Render as vertical stacked cards — ZERO horizontal scrolling!
       elements.push(
-        <div key={`table-${keyPrefix}`} className="my-2.5 overflow-x-auto rounded-lg border border-gray-200/80 shadow-xs">
-          <table className="min-w-full divide-y divide-gray-200 text-xs">
-            <thead className="bg-gray-50/80 font-bold text-gray-800">
-              <tr>
-                {headerRow.map((cell, cIdx) => (
-                  <th key={cIdx} className="px-3 py-2 text-left font-semibold">
-                    {parseInlineFormatting(cell, isUser)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 bg-white">
-              {bodyRows.map((row, rIdx) => (
-                <tr key={rIdx} className={rIdx % 2 === 0 ? "bg-white" : "bg-gray-50/40"}>
-                  {row.map((cell, cIdx) => (
-                    <td key={cIdx} className="px-3 py-1.5 text-gray-700 font-normal">
-                      {parseInlineFormatting(cell, isUser)}
-                    </td>
-                  ))}
-                </tr>
+        <div key={`table-${keyPrefix}`} className="my-2.5 space-y-2 w-full max-w-full overflow-x-hidden">
+          {bodyRows.length > 0 ? (
+            bodyRows.map((row, rIdx) => {
+              const titleLabel = headerRow[0] || "";
+              const titleVal = row[0] || "";
+              const detailCols = row.slice(1);
+
+              return (
+                <div
+                  key={rIdx}
+                  className="rounded-xl border border-slate-200/90 bg-slate-50/70 overflow-hidden"
+                >
+                  {/* Card Top Bar (First Column) */}
+                  <div className="px-3 py-2 bg-white border-b border-slate-200/70 flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 break-words">
+                      {titleLabel && (
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          {parseInlineFormatting(titleLabel, false)}
+                        </span>
+                      )}
+                      <span className="text-xs font-bold text-slate-900 break-words">
+                        {parseInlineFormatting(titleVal, false)}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                      #{rIdx + 1}
+                    </span>
+                  </div>
+
+                  {/* Remaining Columns Stacked Vertically */}
+                  {detailCols.length > 0 && (
+                    <div className="px-3 py-2 space-y-1.5">
+                      {detailCols.map((cell, cIdx) => {
+                        const colHeader = headerRow[cIdx + 1] || `Field ${cIdx + 2}`;
+                        return (
+                          <div
+                            key={cIdx}
+                            className="flex flex-col text-xs leading-snug break-words"
+                          >
+                            <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                              {parseInlineFormatting(colHeader, false)}
+                            </span>
+                            <span className="text-slate-700 font-medium break-words">
+                              {parseInlineFormatting(cell || "—", false)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          ) : (
+            <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 space-y-1">
+              {headerRow.map((cell, cIdx) => (
+                <div key={cIdx} className="text-xs font-semibold text-slate-800 break-words">
+                  {parseInlineFormatting(cell, false)}
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
         </div>
       );
     }
@@ -735,25 +799,32 @@ function renderFormattedContent(text, role) {
       return;
     }
 
-    // 3. Handle Bullet Lists
-    if (line.startsWith("* ") || line.startsWith("- ")) {
+    // 3. Handle Bullet Lists (uniform dot alignment & consistent typography)
+    if (trimmed.startsWith("* ") || trimmed.startsWith("- ")) {
       elements.push(
-        <li key={lineIndex} className={`list-disc list-inside ml-2.5 my-1 ${listDotColor}`}>
-          {parseInlineFormatting(line.substring(2), isUser)}
-        </li>
+        <div key={lineIndex} className="flex items-start gap-2 my-1 pl-0.5 min-w-0">
+          <span
+            className={`w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0 ${
+              isUser ? "bg-white/80" : "bg-indigo-500"
+            }`}
+          />
+          <span className={`${textColor} text-[13px] leading-relaxed min-w-0 break-words`}>
+            {parseInlineFormatting(trimmed.substring(2), isUser)}
+          </span>
+        </div>
       );
       return;
     }
 
     // 4. Handle Numbered Lists
-    const numMatch = line.match(/^(\d+)\.\s+(.*)/);
+    const numMatch = trimmed.match(/^(\d+)\.\s+(.*)/);
     if (numMatch) {
       elements.push(
-        <div key={lineIndex} className="flex items-start gap-2 my-1.5 ml-1">
-          <span className={`inline-flex items-center justify-center h-4.5 w-4.5 rounded-full text-[10px] font-bold flex-shrink-0 ${isUser ? 'bg-white text-indigo-600' : 'bg-indigo-100 text-indigo-700'}`}>
+        <div key={lineIndex} className="flex items-start gap-2 my-1.5 min-w-0">
+          <span className={`inline-flex items-center justify-center h-4.5 w-4.5 rounded-full text-[10px] font-bold flex-shrink-0 mt-0.5 ${isUser ? 'bg-white text-indigo-600' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'}`}>
             {numMatch[1]}
           </span>
-          <span className={`${textColor} text-xs leading-relaxed`}>
+          <span className={`${textColor} text-[13px] leading-relaxed min-w-0 break-words`}>
             {parseInlineFormatting(numMatch[2], isUser)}
           </span>
         </div>
@@ -769,7 +840,7 @@ function renderFormattedContent(text, role) {
 
     // 6. Standard paragraphs
     elements.push(
-      <p key={lineIndex} className={`my-1.5 ${textColor} leading-relaxed text-xs sm:text-sm`}>
+      <p key={lineIndex} className={`my-1 ${textColor} leading-relaxed text-[13px] break-words`}>
         {parseInlineFormatting(line, isUser)}
       </p>
     );
@@ -827,7 +898,7 @@ function parseInlineFormatting(text, isUser) {
   return tokens.map((token, index) => {
     switch (token.type) {
       case "bold":
-        return <strong key={index} className={`font-extrabold ${isUser ? "text-white" : "text-gray-900"}`}>{token.content}</strong>;
+        return <strong key={index} className={`font-semibold ${isUser ? "text-white" : "text-slate-900"}`}>{token.content}</strong>;
       case "italic":
         return <em key={index} className={`italic ${isUser ? "text-white" : "text-gray-800"}`}>{token.content}</em>;
       case "underline":
