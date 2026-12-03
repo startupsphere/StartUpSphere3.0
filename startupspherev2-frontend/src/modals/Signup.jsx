@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { getBackendUrl } from "../config/apiConfig";
 import { formatErrorMessage } from "../utils/errorUtils";
 import ForgotPassword from "./ForgotPassword";
-import { ShieldCheck, Rocket, Sparkles, User, ChevronDown } from "lucide-react";
+import { ShieldCheck, Rocket, Sparkles, User } from "lucide-react";
 
 export default function Signup({ closeModal, openLogin }) {
   const [firstname, setFirstname] = useState("");
@@ -296,7 +296,7 @@ export default function Signup({ closeModal, openLogin }) {
                   </div>
                   <input
                     id="firstname"
-                    className="block w-full px-3 py-2.5 sm:py-3 pl-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
+                    className="block w-full py-2.5 sm:py-3 pl-11 pr-3 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
                     type="text"
                     placeholder="First name"
                     value={firstname}
@@ -329,7 +329,7 @@ export default function Signup({ closeModal, openLogin }) {
                   </div>
                   <input
                     id="lastname"
-                    className="block w-full px-3 py-2.5 sm:py-3 pl-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
+                    className="block w-full py-2.5 sm:py-3 pl-11 pr-3 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
                     type="text"
                     placeholder="Last name"
                     value={lastname}
@@ -346,7 +346,7 @@ export default function Signup({ closeModal, openLogin }) {
                 Account Type
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
                   {role === "ROLE_STARTUP" ? (
                     <Rocket className="w-5 h-5 text-indigo-600" />
                   ) : (
@@ -357,14 +357,12 @@ export default function Signup({ closeModal, openLogin }) {
                   id="account-role"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="block w-full px-3 py-2.5 sm:py-3 pl-11 pr-10 text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base font-medium appearance-none cursor-pointer"
+                  style={{ paddingLeft: "2.75rem", paddingRight: "2.5rem" }}
+                  className="block w-full py-2.5 sm:py-3 !pl-11 !pr-10 text-gray-900 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base font-medium appearance-none cursor-pointer"
                 >
                   <option value="ROLE_STARTUP">Business / Startup Account</option>
                   <option value="ROLE_USER">Standard User Account</option>
                 </select>
-                <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
-                </div>
               </div>
               <p className="text-xs text-gray-500 mt-1.5 ml-0.5">
                 {role === "ROLE_STARTUP"
@@ -396,7 +394,7 @@ export default function Signup({ closeModal, openLogin }) {
                 </div>
                 <input
                   id="email"
-                  className={`block w-full px-3 py-2.5 sm:py-3 pl-11 text-gray-900 placeholder-gray-400 bg-white border ${emailError
+                  className={`block w-full py-2.5 sm:py-3 pl-11 pr-3 text-gray-900 placeholder-gray-400 bg-white border ${emailError
                     ? 'border-4 border-red-500 focus:border-red-800 focus:ring-red-800'
                     : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500/50'
                     } rounded-lg focus:ring-2 transition-all duration-200 text-sm sm:text-base`}
@@ -437,7 +435,7 @@ export default function Signup({ closeModal, openLogin }) {
                 </div>
                 <input
                   id="password"
-                  className="block w-full px-3 py-2.5 sm:py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
+                  className="block w-full py-2.5 sm:py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
                   type={showPassword ? "text" : "password"}
                   placeholder="Create a password"
                   value={password}
@@ -618,7 +616,7 @@ export default function Signup({ closeModal, openLogin }) {
                 </div>
                 <input
                   id="confirmPassword"
-                  className={`block w-full px-3 py-2.5 sm:py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border ${confirmPassword && password !== confirmPassword
+                  className={`block w-full py-2.5 sm:py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border ${confirmPassword && password !== confirmPassword
                     ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
                     : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500/50'
                     } rounded-lg focus:ring-2 transition-all duration-200 text-sm sm:text-base`}

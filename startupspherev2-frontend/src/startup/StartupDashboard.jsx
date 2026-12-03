@@ -97,17 +97,14 @@ export default function StartupDashboard({ openAddMethodModal }) {
     return Array.from(map.values());
   }, [startups]);
 
-  // Only verified and approved/accepted startups are counted in funding calculations (unverified, in review and rejected businesses are excluded)
+  // Approved/accepted startups are counted in funding calculations (email verification is not required)
   const approvedStartups = useMemo(() => {
-    return (startups || []).filter((s) => {
+    return (uniqueOwnedStartups || []).filter((s) => {
       if (!s || s.isDraft) return false;
-      const st = s.status?.trim() || "";
-      const isApproved = st.toLowerCase() === "approved" || st.toLowerCase() === "accepted";
-      const isRejected = st.toLowerCase() === "rejected";
-      const isVerified = Boolean(s.emailVerified);
-      return isApproved && isVerified && !isRejected;
+      const st = (s.status?.trim() || "").toLowerCase();
+      return st === "approved" || st === "accepted";
     });
-  }, [startups]);
+  }, [uniqueOwnedStartups]);
 
   const hasMultipleStartups = uniqueOwnedStartups.length > 1;
 
@@ -153,15 +150,14 @@ export default function StartupDashboard({ openAddMethodModal }) {
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
   const [generatedUserReports, setGeneratedUserReports] = useState([]);
 
-  // Scoped strictly to the user / business found only on the user dashboard (approved businesses only)
+  // Scoped strictly to the user / business found only on the user dashboard (approved businesses only; email verification not required)
   const userTotalFunding = useMemo(() => {
     if (!startups || startups.length === 0) return 0;
     if (selectedStartup !== "all") {
       const target = startups.find((s) => String(s.id) === String(selectedStartup));
-      if (!target) return 0;
-      const st = target.status?.trim() || "";
-      const isApp = st.toLowerCase() === "approved" || st.toLowerCase() === "accepted";
-      if (!isApp) return 0; // Exclude in review and rejected
+      if (!target || target.isDraft) return 0;
+      const st = (target.status?.trim() || "").toLowerCase();
+      if (st !== "approved" && st !== "accepted") return 0; // Exclude in review, pending, draft, and rejected
       return (
         Number(target.paidUpCapital || 0) +
         Number(target.totalStartupFundingReceived || 0) +
@@ -195,7 +191,10 @@ export default function StartupDashboard({ openAddMethodModal }) {
     const num = Number(val) || 0;
     if (num >= 1_000_000_000) return `₱${(num / 1_000_000_000).toFixed(2)}B`;
     if (num >= 1_000_000) return `₱${(num / 1_000_000).toFixed(2)}M`;
-    if (num >= 1_000) return `₱${(num / 1_000).toFixed(0)}K`;
+    if (num >= 100_000) {
+      const k = num / 1_000;
+      return `₱${Number.isInteger(k) ? k : k.toFixed(1)}K`;
+    }
     return `₱${num.toLocaleString()}`;
   };
 
@@ -3148,7 +3147,7 @@ export default function StartupDashboard({ openAddMethodModal }) {
           <>
             {/* Primary Engagement Metric Cards with Social Engagement */}
             {(() => {
-              const activeStartup = selectedStartup === "all" ? null : startups.find(s => s.id === selectedStartup);
+              const activeStartup = selectedStartup === "all" ? null : startups.find(s => String(s.id) === String(selectedStartup));
               const fbFollowers = activeStartup 
                 ? (activeStartup.facebookFollowers || 0)
                 : startups.reduce((acc, s) => acc + (s.facebookFollowers || 0), 0);
@@ -3227,7 +3226,7 @@ export default function StartupDashboard({ openAddMethodModal }) {
                             </>
                           ) : (
                             <>
-                              Exact Amount: ₱{allStartupsTotalFunding.toLocaleString()} • Combined across your {approvedStartups.length} approved {approvedStartups.length === 1 ? "startup" : "startups"}
+                              Exact Amount: ₱{userTotalFunding.toLocaleString()} • Combined across your {approvedStartups.length} approved {approvedStartups.length === 1 ? "startup" : "startups"}
                             </>
                           )}
                         </p>
@@ -3610,7 +3609,7 @@ export default function StartupDashboard({ openAddMethodModal }) {
 
             {/* Comprehensive Details Section: TRL Roadmap, BIR Government Compliance, and Conversion Rates */}
             {(() => {
-              const activeStartup = selectedStartup === "all" ? null : startups.find(s => s.id === selectedStartup);
+              const activeStartup = selectedStartup === "all" ? null : startups.find(s => String(s.id) === String(selectedStartup));
               const activeTrl = activeStartup?.trlLevel
                 ? Number(String(activeStartup.trlLevel).replace(/\D/g, "")) || 4
                 : 4;
