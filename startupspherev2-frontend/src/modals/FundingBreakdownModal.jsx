@@ -20,12 +20,12 @@ export default function FundingBreakdownModal({
   startups = [],
   selectedStartupId = "all",
 }) {
-  // Only approved and accepted startups are counted in funding (exclude in review and rejected)
+  // Only approved and accepted startups are counted in funding (email verification is not required)
   const approvedStartups = useMemo(() => {
     return (startups || []).filter((s) => {
       if (!s || s.isDraft) return false;
-      const status = s.status?.trim() || "";
-      return status.toLowerCase() === "approved" || status.toLowerCase() === "accepted";
+      const status = (s.status?.trim() || "").toLowerCase();
+      return status === "approved" || status === "accepted";
     });
   }, [startups]);
 
@@ -66,11 +66,8 @@ export default function FundingBreakdownModal({
   // Generate funding records strictly based on real closed investments and explicit registration fields
   const generateRecordsForStartup = (st) => {
     if (!st || st.isDraft) return [];
-    const status = st.status?.trim() || "";
-    const isApproved = status.toLowerCase() === "approved" || status.toLowerCase() === "accepted";
-    const isRejected = status.toLowerCase() === "rejected";
-    const isVerified = Boolean(st.emailVerified);
-    if (!isApproved || !isVerified || isRejected) return []; // In review, unverified and rejected businesses are excluded from funding
+    const status = (st.status?.trim() || "").toLowerCase();
+    if (status !== "approved" && status !== "accepted") return []; // Only approved/accepted businesses are counted (email verification not required)
 
     const records = [];
     const stName = st.companyName || "Your Startup";
@@ -117,6 +114,7 @@ export default function FundingBreakdownModal({
       (d) => d.startup && String(d.startup.id) === String(stId) && d.stage === "CLOSED_DEAL"
     );
 
+    let dealsTotal = 0;
     matchingDeals.forEach((deal) => {
       const dealDate = deal.updatedAt
         ? deal.updatedAt.split("T")[0]
@@ -133,6 +131,7 @@ export default function FundingBreakdownModal({
 
       const amt = parseNum(deal.amountRange || deal.message);
       if (amt > 0) {
+        dealsTotal += amt;
         records.push({
           id: `deal-${deal.id}`,
           startupId: stId,
@@ -146,6 +145,22 @@ export default function FundingBreakdownModal({
         });
       }
     });
+
+    // 4. Reconcile any recorded external funding not yet itemized in closed deal flow
+    const recordedExternalFunding = Number(st.totalStartupFundingReceived || 0);
+    if (recordedExternalFunding > dealsTotal) {
+      records.push({
+        id: `${stId}-ext-funding`,
+        startupId: stId,
+        startupName: stName,
+        origin: "External Startup Funding Received",
+        funder: "Verified Investors / Backers",
+        dateFunded: registeredDate,
+        amount: recordedExternalFunding - dealsTotal,
+        certified: true,
+        category: "Private Investment",
+      });
+    }
 
     return records;
   };
@@ -241,7 +256,7 @@ export default function FundingBreakdownModal({
     return fundingRecords.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
   }, [fundingRecords]);
 
-  // Subtotal per startup for multi-startup view (approved startups only)
+  // Subtotal per startup for multi-startup view (active startups only)
   const startupSubtotals = useMemo(() => {
     return approvedStartups.map((s) => {
       const records = fundingRecords.filter((r) => String(r.startupId) === String(s.id));
@@ -253,7 +268,7 @@ export default function FundingBreakdownModal({
         count: records.length,
       };
     });
-  }, [startups, fundingRecords]);
+  }, [approvedStartups, fundingRecords]);
 
   // Filtered records by selected startup
   const filteredRecords = useMemo(() => {
