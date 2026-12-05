@@ -447,16 +447,34 @@ export default function Startupmap({
           activePopupRef.current = null;
         }
 
-        // Build a clean, professional popup
+        // Build a clean, professional popup with full address, contacts, clickable website & Last Verified badge
+        const stAddress = [st.street, st.districtBarangay || st.barangay, st.city].filter(Boolean).join(", ") || st.locationName || "Cebu City";
+        const stWebsiteRaw = st.websiteUrl || st.website || "";
+        const stWebsiteHref = stWebsiteRaw ? (stWebsiteRaw.startsWith("http") ? stWebsiteRaw : `https://${stWebsiteRaw}`) : "";
+        const stVerifiedRaw = st.lastVerifiedAt || st.lastUpdated || st.createdAt;
+        const stVerifiedLabel = stVerifiedRaw
+          ? new Date(stVerifiedRaw).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })
+          : "Pending";
+        const stSubCat = st.supportSubCategory || st.organization || "Support Organization";
+        const stSector = st.sectorFocus || "";
+
         const html = `
-          <div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; color: #1F2937; max-width: min(300px, var(--map-safe-width, 85vw)); box-sizing: border-box;">
-            <div style="background: linear-gradient(135deg, #4F46E5, #3B82F6); color: #fff; padding: 14px 16px; border-radius: 8px 8px 0 0;">
-              <div style="font-weight: 600; font-size: 15px; padding-right: 18px; word-break: break-word;">${st.name || "Stakeholder"}</div>
-              ${st.organization ? `<div style="opacity: .9; font-size: 12px; margin-top: 2px; word-break: break-word;">${st.organization}</div>` : ""}
+          <div style="font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; color: #1F2937; max-width: min(320px, var(--map-safe-width, 85vw)); box-sizing: border-box;">
+            <div style="background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; padding: 14px 16px; border-radius: 8px 8px 0 0;">
+              <div style="font-weight: 700; font-size: 14.5px; padding-right: 18px; word-break: break-word;">${st.name || "Stakeholder"}</div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
+                <span style="background: rgba(255,255,255,0.2); padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;">${stSubCat}</span>
+                ${stSector ? `<span style="background: rgba(255,255,255,0.16); padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;">${stSector}</span>` : ""}
+              </div>
             </div>
-            <div style="padding: 12px 16px; background: #fff;">
-              ${st.locationName ? `<div style=\"font-size: 13px; color: #4B5563; margin-bottom: 6px; word-break: break-word;\">${st.locationName}</div>` : ""}
-              ${st.email ? `<div style=\"font-size: 13px; word-break: break-all;\"><a href=\"mailto:${st.email}\" style=\"color:#4F46E5; text-decoration: none;\">${st.email}</a></div>` : ""}
+            <div style="padding: 12px 16px; background: #fff; display: flex; flex-direction: column; gap: 6px;">
+              <div style="font-size: 12px; color: #374151; line-height: 1.35; word-break: break-word;"><strong>Address:</strong> ${stAddress}</div>
+              ${st.email ? `<div style="font-size: 12px; word-break: break-all;"><strong>Email:</strong> <a href="mailto:${st.email}" style="color:#2563eb; text-decoration: none;">${st.email}</a></div>` : ""}
+              ${st.phoneNumber ? `<div style="font-size: 12px; color: #374151;"><strong>Phone:</strong> <a href="tel:${st.phoneNumber}" style="color:#2563eb; text-decoration: none;">${st.phoneNumber}</a></div>` : ""}
+              ${stWebsiteHref ? `<div style="font-size: 12px; word-break: break-all;"><strong>Website:</strong> <a href="${stWebsiteHref}" target="_blank" rel="noopener noreferrer" style="color:#2563eb; text-decoration: underline;">${stWebsiteRaw} ↗</a></div>` : ""}
+              <div style="margin-top: 4px; padding-top: 6px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display:inline-flex; align-items:center; gap:4px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; border-radius:999px; padding:2px 8px; font-size:10.5px; font-weight:600;">✓ Last Verified: ${stVerifiedLabel}</span>
+              </div>
             </div>
           </div>`;
 
@@ -841,7 +859,12 @@ export default function Startupmap({
       map.addSource(sourceId, {
         type: "geojson",
         data,
-        cluster: false,
+        cluster: true,
+        clusterMaxZoom: 14,
+        clusterRadius: 50,
+        clusterProperties: {
+          maxColorClass: ["max", ["get", "colorClass"]],
+        },
       });
     }
 
@@ -1310,13 +1333,23 @@ export default function Startupmap({
                     <!-- LEFT COLUMN: Location + Ecosystem Analytics Stat Badges -->
                     <div class="startup-popup-col-left ai-summary-scroll">
                       
-                      <!-- Location line -->
-                      <div style="display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; color: #4b5563;">
-                        <svg style="width: 14px; height: 14px; color: #4f46e5; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                        <span style="word-break: break-word; line-height: 1.3;">${details.locationName || props.locationName || "Location not specified"}</span>
+                      <!-- Location, Contact, Website & Verification Metadata -->
+                      <div style="display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: #374151; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px;">
+                        <div style="display: flex; align-items: flex-start; gap: 6px;">
+                          <svg style="width: 14px; height: 14px; color: #2563eb; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                          </svg>
+                          <span style="word-break: break-word; line-height: 1.3;">${[details.streetAddress, details.districtBarangay || details.barangay, details.city].filter(Boolean).join(", ") || details.locationName || props.locationName || "Location not specified"}</span>
+                        </div>
+                        ${details.contactEmail ? `<div style="font-size: 11px; color: #475569; word-break: break-all;"><strong>Email:</strong> <a href="mailto:${details.contactEmail}" style="color: #2563eb; text-decoration: none;">${details.contactEmail}</a></div>` : ""}
+                        ${details.phoneNumber ? `<div style="font-size: 11px; color: #475569;"><strong>Phone:</strong> <a href="tel:${details.phoneNumber}" style="color: #2563eb; text-decoration: none;">${details.phoneNumber}</a></div>` : ""}
+                        ${(details.websiteUrl || details.website) ? `<div style="font-size: 11px; color: #475569; word-break: break-all;"><strong>Website:</strong> <a href="${(details.websiteUrl || details.website).startsWith("http") ? (details.websiteUrl || details.website) : `https://${details.websiteUrl || details.website}`}" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">${details.websiteUrl || details.website} ↗</a></div>` : ""}
+                        <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px;">
+                          <span style="display: inline-flex; align-items: center; gap: 3px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 1.5px 7px; border-radius: 999px; font-size: 10px; font-weight: 600;">✓ Last Verified: ${(details.lastVerifiedAt || details.lastUpdated || details.createdAt) ? new Date(details.lastVerifiedAt || details.lastUpdated || details.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "Pending"}</span>
+                          ${details.supportSubCategory ? `<span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 1.5px 7px; border-radius: 999px; font-size: 10px; font-weight: 600;">${details.supportSubCategory}</span>` : ""}
+                          ${details.sectorFocus ? `<span style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; padding: 1.5px 7px; border-radius: 999px; font-size: 10px; font-weight: 600;">${details.sectorFocus}</span>` : ""}
+                        </div>
                       </div>
 
                       <!-- Ecosystem Analytics Section Label -->

@@ -5355,58 +5355,83 @@ export default function Sidebar({
               </div>
             )}
 
-            {/* Contact and Links Section - optional content */}
-            {(startup.website || startup.email || (startup.facebook && startup.facebook.trim() !== "")) && (
-              <div className="space-y-2 mb-6 border-t border-gray-200 pt-4">
-                <h2 className="text-base font-medium text-gray-900">Contact & Social</h2>
-                <div className="space-y-2">
-                  {startup.website && (
-                    <a
-                      href={
-                        startup.website.startsWith("http")
-                          ? startup.website
-                          : `https://${startup.website}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      <MdOutlineLink className="h-4 w-4 mr-2" />
-                      {startup.website}
-                    </a>
-                  )}
-                  {startup.email && (
-                    <a
-                      href={`mailto:${startup.email}`}
-                      className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      <HiOutlineMail className="h-4 w-4 mr-2" />
-                      {startup.email}
-                    </a>
-                  )}
-                  {startup.facebook && startup.facebook.trim() !== "" && (
-                    <a
-                      href={
-                        startup.facebook.startsWith("http")
-                          ? startup.facebook
-                          : `https://${startup.facebook}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between text-sm text-blue-600 hover:text-blue-700 transition-colors bg-blue-50/50 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-100"
-                    >
-                      <span className="flex items-center">
-                        <FaFacebook className="h-4 w-4 mr-2 text-blue-600" />
-                        <span className="font-medium">Facebook Page</span>
-                      </span>
-                      <span className="text-xs bg-white text-blue-700 font-semibold px-2 py-0.5 rounded-full border border-blue-200 shadow-2xs">
-                        {(startup.facebookLikes || 0).toLocaleString()} Likes
-                      </span>
-                    </a>
-                  )}
-                </div>
+            {/* Contact, Address, Website & Verification Metadata */}
+            <div className="space-y-2 mb-6 border-t border-gray-200 pt-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <h2 className="text-base font-medium text-gray-900">Contact & Verification</h2>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Last Verified:{" "}
+                  {(startup.lastVerifiedAt || startup.lastUpdated || startup.createdAt)
+                    ? new Date(startup.lastVerifiedAt || startup.lastUpdated || startup.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        year: "numeric",
+                      })
+                    : "Pending"}
+                </span>
               </div>
-            )}
+              <div className="space-y-2">
+                {([startup.streetAddress, startup.districtBarangay || startup.barangay, startup.city].filter(Boolean).length > 0 || startup.locationName) && (
+                  <p className="text-xs text-gray-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+                    <span className="font-semibold text-gray-700">Address: </span>
+                    {[startup.streetAddress, startup.districtBarangay || startup.barangay, startup.city].filter(Boolean).join(", ") || startup.locationName}
+                  </p>
+                )}
+                {(startup.websiteUrl || startup.website) && (
+                  <a
+                    href={
+                      (startup.websiteUrl || startup.website).startsWith("http")
+                        ? (startup.websiteUrl || startup.website)
+                        : `https://${startup.websiteUrl || startup.website}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors break-all"
+                  >
+                    <MdOutlineLink className="h-4 w-4 mr-2 shrink-0" />
+                    {startup.websiteUrl || startup.website}
+                  </a>
+                )}
+                {(startup.contactEmail || startup.email) && (
+                  <a
+                    href={`mailto:${startup.contactEmail || startup.email}`}
+                    className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
+                  >
+                    <HiOutlineMail className="h-4 w-4 mr-2 shrink-0" />
+                    {startup.contactEmail || startup.email}
+                  </a>
+                )}
+                {startup.phoneNumber && (
+                  <a
+                    href={`tel:${startup.phoneNumber}`}
+                    className="flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors"
+                  >
+                    <span className="font-semibold mr-1.5 text-xs text-gray-500">Phone:</span>
+                    {startup.phoneNumber}
+                  </a>
+                )}
+                {startup.facebook && startup.facebook.trim() !== "" && (
+                  <a
+                    href={
+                      startup.facebook.startsWith("http")
+                        ? startup.facebook
+                        : `https://${startup.facebook}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between text-sm text-blue-600 hover:text-blue-700 transition-colors bg-blue-50/50 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-100"
+                  >
+                    <span className="flex items-center">
+                      <FaFacebook className="h-4 w-4 mr-2 text-blue-600" />
+                      <span className="font-medium">Facebook Page</span>
+                    </span>
+                    <span className="text-xs bg-white text-blue-700 font-semibold px-2 py-0.5 rounded-full border border-blue-200 shadow-2xs">
+                      {(startup.facebookLikes || 0).toLocaleString()} Likes
+                    </span>
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

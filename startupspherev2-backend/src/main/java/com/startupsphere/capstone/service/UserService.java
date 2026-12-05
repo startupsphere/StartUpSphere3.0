@@ -51,11 +51,27 @@ public class UserService {
                 }).orElseThrow(() -> new RuntimeException("User not found"));
     }
 
+    private static final java.util.regex.Pattern VALID_NAME_PATTERN =
+            java.util.regex.Pattern.compile("^[\\p{L}](?:[\\p{L}\\s'\\-.]*[\\p{L}.])?$");
+
+    private String validateName(String raw, String fieldLabel) {
+        if (raw == null || raw.trim().isEmpty()) {
+            throw new IllegalArgumentException(fieldLabel + " is required.");
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() > 60 || !VALID_NAME_PATTERN.matcher(trimmed).matches()) {
+            throw new IllegalArgumentException(
+                    fieldLabel + " can only contain letters, spaces, hyphens (-), apostrophes ('), and periods (.)."
+            );
+        }
+        return trimmed;
+    }
+
     public User updateUser(Integer id, User updatedUser) {
         return userRepository.findById(id)
                 .map(existingUser -> {
-                    existingUser.setFirstname(updatedUser.getFirstname());
-                    existingUser.setLastname(updatedUser.getLastname());
+                    existingUser.setFirstname(validateName(updatedUser.getFirstname(), "First Name"));
+                    existingUser.setLastname(validateName(updatedUser.getLastname(), "Last Name"));
                     existingUser.setEmail(updatedUser.getEmail());  
                     existingUser.setRole(updatedUser.getRole());
                     return userRepository.save(existingUser);

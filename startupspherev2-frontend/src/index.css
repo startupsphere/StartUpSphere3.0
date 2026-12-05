@@ -81,6 +81,13 @@ select,
   background-size: 1.25rem 1.25rem !important;
 }
 
+/* Preserve Tailwind left-icon padding utilities on <select> elements */
+select.pl-8, .select.pl-8 { padding-left: 2rem !important; }
+select.pl-9, .select.pl-9 { padding-left: 2.25rem !important; }
+select.pl-10, .select.pl-10 { padding-left: 2.5rem !important; }
+select.pl-11, .select.pl-11 { padding-left: 2.75rem !important; }
+select.pl-12, .select.pl-12 { padding-left: 3rem !important; }
+
 select:hover:not(:disabled),
 .select:hover:not(:disabled),
 .system-select:hover:not(:disabled) {

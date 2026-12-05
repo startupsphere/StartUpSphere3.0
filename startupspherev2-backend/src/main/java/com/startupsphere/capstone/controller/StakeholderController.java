@@ -59,6 +59,13 @@ public class StakeholderController {
         return service.updateStakeholder(id, stakeholder);
     }
 
+    @PutMapping("/{id}/verify")
+    public ResponseEntity<Stakeholder> verifyStakeholder(@PathVariable Long id) {
+        return service.verifyStakeholder(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         return service.findById(id)

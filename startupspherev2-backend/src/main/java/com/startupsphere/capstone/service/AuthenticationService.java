@@ -44,16 +44,38 @@ public class AuthenticationService {
             throw new RuntimeException("Email already exists");
         }
         
+        String firstName = validatePersonName(input.getFirstname(), "First Name");
+        String lastName = validatePersonName(input.getLastname(), "Last Name");
+
         String role = input.getRole() != null ? input.getRole() : "ROLE_USER"; // Default role is USER
     
         User user = new User()
-                .setFirstname(input.getFirstname())
-                .setLastname(input.getLastname())
-                .setEmail(input.getEmail())
+                .setFirstname(firstName)
+                .setLastname(lastName)
+                .setEmail(input.getEmail() != null ? input.getEmail().trim() : null)
                 .setPassword(passwordEncoder.encode(input.getPassword()))
                 .setRole(role);
     
         return userRepository.save(user);
+    }
+
+    private static final java.util.regex.Pattern VALID_NAME_PATTERN =
+            java.util.regex.Pattern.compile("^[\\p{L}](?:[\\p{L}\\s'\\-.]*[\\p{L}.])?$");
+
+    private String validatePersonName(String raw, String fieldLabel) {
+        if (raw == null || raw.trim().isEmpty()) {
+            throw new IllegalArgumentException(fieldLabel + " is required.");
+        }
+        String trimmed = raw.trim();
+        if (trimmed.length() > 60) {
+            throw new IllegalArgumentException(fieldLabel + " must be 60 characters or fewer.");
+        }
+        if (!VALID_NAME_PATTERN.matcher(trimmed).matches()) {
+            throw new IllegalArgumentException(
+                    fieldLabel + " can only contain letters, spaces, hyphens (-), apostrophes ('), and periods (.)."
+            );
+        }
+        return trimmed;
     }
 
     public User authenticate(LoginUserDto input) {

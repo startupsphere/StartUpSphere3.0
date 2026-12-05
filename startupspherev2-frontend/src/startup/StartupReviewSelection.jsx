@@ -2279,11 +2279,30 @@ export default function EnhancedStartupReviewSection({
                             : ""}
                         </p>
                         <p className="text-gray-500 text-sm">
-                          {selectedStartup.streetAddress || ""}{" "}
-                          {selectedStartup.postalCode
-                            ? selectedStartup.postalCode
-                            : ""}
+                          {[selectedStartup.streetAddress, selectedStartup.districtBarangay || selectedStartup.barangay, selectedStartup.city, selectedStartup.postalCode].filter(Boolean).join(", ")}
                         </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Last Verified:{" "}
+                            {(selectedStartup.lastVerifiedAt || selectedStartup.lastUpdated || selectedStartup.createdAt)
+                              ? new Date(selectedStartup.lastVerifiedAt || selectedStartup.lastUpdated || selectedStartup.createdAt).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "2-digit",
+                                  year: "numeric",
+                                })
+                              : "Not yet verified"}
+                          </span>
+                          {selectedStartup.supportSubCategory && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                              {selectedStartup.supportSubCategory}
+                            </span>
+                          )}
+                          {selectedStartup.sectorFocus && (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              {selectedStartup.sectorFocus}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2295,18 +2314,22 @@ export default function EnhancedStartupReviewSection({
                     </h3>
 
                     <div className="space-y-3">
-                      {selectedStartup.website && (
+                      {(selectedStartup.websiteUrl || selectedStartup.website) && (
                         <div>
                           <p className="text-sm font-medium text-gray-500">
-                            Website
+                            Official Website
                           </p>
                           <a
-                            href={selectedStartup.website}
+                            href={
+                              (selectedStartup.websiteUrl || selectedStartup.website).startsWith("http")
+                                ? (selectedStartup.websiteUrl || selectedStartup.website)
+                                : `https://${selectedStartup.websiteUrl || selectedStartup.website}`
+                            }
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-blue-600 hover:underline break-words"
                           >
-                            {selectedStartup.website}
+                            {selectedStartup.websiteUrl || selectedStartup.website} ↗
                           </a>
                         </div>
                       )}

@@ -304,6 +304,10 @@ export default function Startupadd() {
     phoneNumber: "",
     contactEmail: "",
     website: "",
+    websiteUrl: "",
+    supportSubCategory: "",
+    sectorFocus: "",
+    districtBarangay: "",
     streetAddress: "",
     region: "",
     province: "",
@@ -403,6 +407,10 @@ export default function Startupadd() {
     phoneNumber: "",
     contactEmail: "",
     website: "",
+    websiteUrl: "",
+    supportSubCategory: "",
+    sectorFocus: "",
+    districtBarangay: "",
     streetAddress: "",
     city: "",
     province: "",
@@ -3695,6 +3703,7 @@ const handleSubmit = async () => {
                     onChange={handleChange}
                   >
                     <option value="">Select TRL Level</option>
+                    <option value="Not Applicable / Pre-Funding">Not Applicable (Non-Tech / Service / MSME Business)</option>
                     <option value="TRL 1">TRL 1 - Basic principles observed</option>
                     <option value="TRL 2">TRL 2 - Technology concept formulated</option>
                     <option value="TRL 3">TRL 3 - Experimental proof of concept</option>
@@ -3705,6 +3714,56 @@ const handleSubmit = async () => {
                     <option value="TRL 8">TRL 8 - System complete and qualified</option>
                     <option value="TRL 9">TRL 9 - Actual system proven in operational environment</option>
                   </select>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Plain-language tip: Choose <strong>Not Applicable</strong> if you run a traditional service, food, travel, or retail business without R&amp;D software/hardware.
+                </p>
+
+                {/* Ecosystem Classification Sub-Tags & Eligibility Guide (GO 2) */}
+                <div className="mt-4 p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
+                  <div>
+                    <p className="text-xs font-bold text-blue-900 uppercase tracking-wide">
+                      Ecosystem Classification &amp; Eligibility Guide
+                    </p>
+                    <p className="text-[11.5px] text-slate-600 mt-0.5 leading-relaxed">
+                      <strong>Startup / MSME:</strong> Independent venture building products or services (e.g., tech startup, travel agency, design studio, local eatery).{" "}
+                      <strong>Support Organization / Corporate Enabler:</strong> Provides funding, incubation, workspace, or ICT infrastructure (e.g., DOST/DTI grants, HEI TBIs, co-working hubs).
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Support Sub-Category <span className="text-slate-400 font-normal">(Optional)</span>
+                      </label>
+                      <select
+                        name="supportSubCategory"
+                        value={formData.supportSubCategory || ""}
+                        onChange={handleChange}
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                      >
+                        <option value="">Not Applicable (Startup / Business)</option>
+                        <option value="Grants/Capital">Funding Program (Grants / Capital — e.g., DOST, DTI, VC)</option>
+                        <option value="Mentorship/Incubation">Incubator / Accelerator (Mentorship — e.g., UP InIT, USC TBI)</option>
+                        <option value="Creative/Workshop Space">Creative / Workshop / Co-Working Space (e.g., The Company, Workplace Cafe)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Sector Focus
+                      </label>
+                      <select
+                        name="sectorFocus"
+                        value={formData.sectorFocus || ""}
+                        onChange={handleChange}
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                      >
+                        <option value="">Select Sector Focus...</option>
+                        <option value="Tech">Tech / Digital / ICT</option>
+                        <option value="Tourism/MSME">Tourism / Food / Creative / MSME</option>
+                        <option value="Multi-Sector">Multi-Sector / General</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
                 {fieldErrors.trlLevel && (
                   <p className="text-xs text-red-600 flex items-center gap-1 mt-1">
@@ -5598,7 +5657,34 @@ const handleSubmit = async () => {
                       }`}
                       value={formData.streetAddress}
                       onChange={handleChange}
+                      onBlur={async () => {
+                        const q = [formData.streetAddress, formData.districtBarangay || formData.barangay, formData.city || "Cebu City", "Philippines"].filter(Boolean).join(", ");
+                        if (formData.streetAddress && formData.streetAddress.trim().length >= 5) {
+                          try {
+                            const token = import.meta.env.VITE_MAPBOX_TOKEN || import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
+                            if (!token) return;
+                            const res = await fetch(
+                              `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?access_token=${token}&country=PH&proximity=123.8854,10.3157&limit=1`
+                            );
+                            const geo = await res.json();
+                            if (geo.features && geo.features.length > 0) {
+                              const [lng, lat] = geo.features[0].center;
+                              setFormData((prev) => ({
+                                ...prev,
+                                locationLat: lat,
+                                locationLng: lng,
+                                locationName: geo.features[0].place_name || prev.locationName,
+                              }));
+                            }
+                          } catch {
+                            // keep manual coordinates if geocoding fails
+                          }
+                        }
+                      }}
                     />
+                    <p className="text-[11px] text-blue-700 mt-1">
+                      Map pin auto-syncs when you finish typing your street address. For minor Cebu streets, you can also drag the pin directly on the map.
+                    </p>
                     <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                       {formData.streetAddress && !fieldErrors.streetAddress ? (
                         <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
@@ -6072,6 +6158,7 @@ const handleSubmit = async () => {
                         <option value="Late Stage / Pre-IPO">Late Stage / Pre-IPO</option>
                         <option value="Angel Investment">Angel Investment</option>
                         <option value="Venture Capital">Venture Capital</option>
+                        <option value="Not Applicable / Pre-Funding">Not Applicable / Pre-Funding (Self-funded, early idea, or traditional MSME)</option>
                         <option value="Private Equity">Private Equity</option>
                         <option value="Grants & Non-Dilutive Capital">Grants & Non-Dilutive Capital</option>
                       </>
@@ -6088,6 +6175,7 @@ const handleSubmit = async () => {
                         <option value="Microfinance">Microfinance</option>
                         <option value="Not Seeking Funding">Not Seeking Funding</option>
                         <option value="Pre-Seed">Pre-Seed</option>
+                        <option value="Not Applicable / Pre-Funding">Not Applicable / Pre-Funding (Self-funded, early idea, or traditional MSME)</option>
                         <option value="Private Equity">Private Equity</option>
                         <option value="Seed Funding">Seed Funding</option>
                         <option value="Self-Funded / Bootstrapped">Self-Funded / Bootstrapped</option>

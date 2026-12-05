@@ -48,6 +48,9 @@ public class AuthenticationController {
             }
             return ResponseEntity.status(400)
                     .body(Map.of("error", "Registration could not be completed. Please check your information and try again."));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             String msg = e.getMessage() != null ? e.getMessage() : "";
             if (msg.toLowerCase().contains("email already exists")) {

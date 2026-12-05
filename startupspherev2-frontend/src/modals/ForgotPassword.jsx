@@ -22,6 +22,59 @@ export default function ForgotPassword({ closeModal, openLogin, initialEmail = "
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState({
+    score: 0,
+    label: "",
+    percentage: 0,
+    color: "",
+    checks: {
+      minLength: false,
+      hasUpperCase: false,
+      hasLowerCase: false,
+      hasNumber: false,
+      hasSpecialChar: false,
+    },
+  });
+
+  // Password strength calculator (identical to Signup flow)
+  const calculatePasswordStrength = (pass) => {
+    const checks = {
+      minLength: pass.length >= 8,
+      hasUpperCase: /[A-Z]/.test(pass),
+      hasLowerCase: /[a-z]/.test(pass),
+      hasNumber: /[0-9]/.test(pass),
+      hasSpecialChar: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pass),
+    };
+
+    const score = Object.values(checks).filter(Boolean).length;
+    let label = "";
+    let percentage = 0;
+    let color = "";
+
+    if (score === 0) {
+      label = "";
+      percentage = 0;
+      color = "";
+    } else if (score <= 2) {
+      label = "Weak";
+      percentage = 25;
+      color = "bg-red-500";
+    } else if (score === 3) {
+      label = "Average";
+      percentage = 50;
+      color = "bg-orange-500";
+    } else if (score === 4) {
+      label = "Strong";
+      percentage = 75;
+      color = "bg-emerald-500";
+    } else {
+      label = "Very Strong";
+      percentage = 100;
+      color = "bg-emerald-600";
+    }
+
+    return { score, label, percentage, color, checks };
+  };
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -123,8 +176,8 @@ export default function ForgotPassword({ closeModal, openLogin, initialEmail = "
   const handleResetPassword = async (e) => {
     e.preventDefault();
 
-    if (!newPassword || newPassword.length < 6) {
-      setError("New password must be at least 6 characters long.");
+    if (passwordStrength.score < 4) {
+      setError("Password must meet security requirements (at least Strong).");
       return;
     }
 
@@ -479,11 +532,15 @@ export default function ForgotPassword({ closeModal, openLogin, initialEmail = "
                       <input
                         id="new-password"
                         type={showPassword ? "text" : "password"}
-                        placeholder="At least 6 characters"
+                        placeholder="Create a strong password"
                         value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setNewPassword(val);
+                          setPasswordStrength(calculatePasswordStrength(val));
+                        }}
                         required
-                        className="block w-full px-4 py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all text-sm outline-none"
+                        className="block w-full py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all text-sm outline-none"
                       />
                       <button
                         type="button"
@@ -493,6 +550,62 @@ export default function ForgotPassword({ closeModal, openLogin, initialEmail = "
                       >
                         {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
+                    </div>
+
+                    {/* Password Strength Indicator (same as Sign-Up flow) */}
+                    <div className="mt-3 space-y-2">
+                      {newPassword && (
+                        <div className="flex items-center gap-3">
+                          <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full ${passwordStrength.color} transition-all duration-300`}
+                              style={{ width: `${passwordStrength.percentage}%` }}
+                            ></div>
+                          </div>
+                          {passwordStrength.label && (
+                            <span
+                              className={`text-xs font-semibold ${
+                                passwordStrength.label === "Weak"
+                                  ? "text-red-600"
+                                  : passwordStrength.label === "Average"
+                                  ? "text-orange-500"
+                                  : "text-green-600"
+                              }`}
+                            >
+                              {passwordStrength.label}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-1.5 text-xs bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                        {[
+                          { key: "minLength", text: "At least 8 characters" },
+                          { key: "hasUpperCase", text: "Uppercase letter" },
+                          { key: "hasLowerCase", text: "Lowercase letter" },
+                          { key: "hasNumber", text: "Number" },
+                          { key: "hasSpecialChar", text: "Special character (!@#$%^&*...)", span: true },
+                        ].map((item) => {
+                          const ok = passwordStrength.checks[item.key];
+                          return (
+                            <div
+                              key={item.key}
+                              className={`flex items-center gap-1.5 ${item.span ? "col-span-2" : ""}`}
+                            >
+                              {ok ? (
+                                <svg className="w-4 h-4 text-green-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                              ) : (
+                                <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                              )}
+                              <span className={ok ? "text-green-700" : "text-gray-700"}>{item.text}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
@@ -511,7 +624,7 @@ export default function ForgotPassword({ closeModal, openLogin, initialEmail = "
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
-                        className="block w-full px-4 py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all text-sm outline-none"
+                        className="block w-full py-3 pl-11 pr-11 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition-all text-sm outline-none"
                       />
                       <button
                         type="button"
@@ -529,7 +642,7 @@ export default function ForgotPassword({ closeModal, openLogin, initialEmail = "
 
                   <button
                     type="submit"
-                    disabled={loading || !newPassword || newPassword.length < 6 || newPassword !== confirmPassword}
+                    disabled={loading || !newPassword || passwordStrength.score < 4 || newPassword !== confirmPassword}
                     className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed border-0 cursor-pointer mt-2"
                   >
                     {loading ? (

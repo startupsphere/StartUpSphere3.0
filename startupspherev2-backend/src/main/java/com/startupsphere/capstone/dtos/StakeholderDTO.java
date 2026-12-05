@@ -28,6 +28,11 @@ public class StakeholderDTO {
     private String locationName;
     private LocalDateTime createdAt;
     private LocalDateTime lastUpdated;
+    private String websiteUrl;
+    private LocalDateTime lastVerifiedAt;
+    private String supportSubCategory;
+    private String sectorFocus;
+    private String districtBarangay;
 
     private List<StartupDTO> associatedStartups;
 
@@ -56,9 +61,16 @@ public class StakeholderDTO {
         this.locationName = stakeholder.getLocationName();
         this.createdAt = stakeholder.getCreatedAt();
         this.lastUpdated = stakeholder.getLastUpdated();
-        this.associatedStartups = stakeholder.getStartupStakeholders().stream()
-                .map(ss -> new StartupDTO(ss.getStartup(), false)) // false to prevent infinite recursion
-                .collect(Collectors.toList());
+        this.websiteUrl = stakeholder.getWebsiteUrl();
+        this.lastVerifiedAt = stakeholder.getLastVerifiedAt();
+        this.supportSubCategory = stakeholder.getSupportSubCategory();
+        this.sectorFocus = stakeholder.getSectorFocus();
+        this.districtBarangay = stakeholder.getDistrictBarangay();
+        this.associatedStartups = stakeholder.getStartupStakeholders() != null
+                ? stakeholder.getStartupStakeholders().stream()
+                    .map(ss -> new StartupDTO(ss.getStartup(), false)) // false to prevent infinite recursion
+                    .collect(Collectors.toList())
+                : java.util.Collections.emptyList();
     }
 
     // Generate getters and setters for all fields
@@ -70,6 +82,17 @@ public class StakeholderDTO {
     public void setId(Long id) {
         this.id = id;
     }
+
+    public String getWebsiteUrl() { return websiteUrl; }
+    public void setWebsiteUrl(String websiteUrl) { this.websiteUrl = websiteUrl; }
+    public LocalDateTime getLastVerifiedAt() { return lastVerifiedAt; }
+    public void setLastVerifiedAt(LocalDateTime lastVerifiedAt) { this.lastVerifiedAt = lastVerifiedAt; }
+    public String getSupportSubCategory() { return supportSubCategory; }
+    public void setSupportSubCategory(String supportSubCategory) { this.supportSubCategory = supportSubCategory; }
+    public String getSectorFocus() { return sectorFocus; }
+    public void setSectorFocus(String sectorFocus) { this.sectorFocus = sectorFocus; }
+    public String getDistrictBarangay() { return districtBarangay; }
+    public void setDistrictBarangay(String districtBarangay) { this.districtBarangay = districtBarangay; }
 
     public String getName() {
         return name;
