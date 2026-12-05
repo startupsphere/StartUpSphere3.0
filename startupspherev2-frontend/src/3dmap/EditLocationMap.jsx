@@ -193,14 +193,33 @@ export default function EditLocationMap({
       `;
     };
 
-    // Create and add marker
+    // Create and add draggable marker so users can fine-tune pins on minor Cebu streets
     const marker = new mapboxgl.Marker({
       element: el,
       anchor: "bottom",
-      draggable: false,
+      draggable: true,
     })
       .setLngLat([lng, lat])
       .addTo(map);
+
+    marker.on("dragend", async () => {
+      const pos = marker.getLngLat();
+      try {
+        const response = await fetch(
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${pos.lng},${pos.lat}.json?access_token=${mapboxgl.accessToken}`
+        );
+        const data = await response.json();
+        const locationName = data.features?.[0]?.place_name || "";
+        if (onMapClick) {
+          onMapClick(pos.lat, pos.lng, locationName);
+        }
+      } catch (error) {
+        console.error("Error reverse geocoding dragged marker:", error);
+        if (onMapClick) {
+          onMapClick(pos.lat, pos.lng, "");
+        }
+      }
+    });
 
     markerRef.current = marker;
   };

@@ -48,6 +48,7 @@ import TooltipInfo from "../components/TooltipInfo";
 import ChartExportButton from "../components/ChartExportButton";
 import ExportReportModal from "../modals/ExportReportModal";
 import EcosystemFundingBreakdownModal from "../modals/EcosystemFundingBreakdownModal";
+import SpatialGapAnalysisPanel from "../components/SpatialGapAnalysisPanel";
 import { exportSpecificReportPdf } from "../utils/chartExportUtils";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -2766,6 +2767,9 @@ export default function AllStartupDashboard() {
 
         {activeTab === "analytics" && role === "ROLE_ADMIN" && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Cebu District Entity Counts & Spatial Gap Analysis Panel (GO 2 & GO 3) */}
+            <SpatialGapAnalysisPanel activeIndustry={selectedIndustry} />
+
             {/* Monthly Startup Growth & Averaging Chart */}
             <div id="chart-monthly-growth" className="bg-white p-6 rounded-lg shadow lg:col-span-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">

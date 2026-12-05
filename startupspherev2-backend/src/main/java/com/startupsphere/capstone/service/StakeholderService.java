@@ -76,11 +76,25 @@ public class StakeholderService {
                     existingStakeholder.setRegionCode(updatedStakeholder.getRegionCode());
                     existingStakeholder.setProvince(updatedStakeholder.getProvince());
                     existingStakeholder.setProvinceCode(updatedStakeholder.getProvinceCode());
-
+                    existingStakeholder.setWebsiteUrl(updatedStakeholder.getWebsiteUrl());
+                    existingStakeholder.setSupportSubCategory(updatedStakeholder.getSupportSubCategory());
+                    existingStakeholder.setSectorFocus(updatedStakeholder.getSectorFocus());
+                    existingStakeholder.setDistrictBarangay(updatedStakeholder.getDistrictBarangay());
+                    if (updatedStakeholder.getLastVerifiedAt() != null) {
+                        existingStakeholder.setLastVerifiedAt(updatedStakeholder.getLastVerifiedAt());
+                    }
 
                     Stakeholder saved = repository.save(existingStakeholder);
                     return ResponseEntity.ok(saved);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @Transactional
+    public Optional<Stakeholder> verifyStakeholder(Long id) {
+        return repository.findById(id).map(stakeholder -> {
+            stakeholder.setLastVerifiedAt(java.time.LocalDateTime.now());
+            return repository.save(stakeholder);
+        });
     }
 }

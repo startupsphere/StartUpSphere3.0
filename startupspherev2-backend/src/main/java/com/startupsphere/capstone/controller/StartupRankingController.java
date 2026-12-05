@@ -1,6 +1,8 @@
 package com.startupsphere.capstone.controller;
 
+import com.startupsphere.capstone.entity.Stakeholder;
 import com.startupsphere.capstone.entity.Startup;
+import com.startupsphere.capstone.repository.StakeholderRepository;
 import com.startupsphere.capstone.repository.StartupRepository;
 import com.startupsphere.capstone.service.StartupRankingService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,9 @@ public class StartupRankingController {
 
     @Autowired
     private StartupRepository startupRepository;
+
+    @Autowired
+    private StakeholderRepository stakeholderRepository;
 
     @Autowired
     private StartupRankingService rankingService;
@@ -369,6 +374,7 @@ public class StartupRankingController {
         response.put("trlStages", generateTrlStages(dataSet));
         response.put("govCompliance", generateGovCompliance(dataSet));
         response.put("industryScores", generateIndustryScores(dataSet));
+        response.put("districtCounts", generateDistrictCounts(dataSet, stakeholderRepository.findAll()));
 
         double totalFunding = dataSet.stream()
                 .mapToDouble(s -> 
@@ -702,5 +708,67 @@ public class StartupRankingController {
             monthlyData.add(item);
         }
         return monthlyData;
+    }
+
+    private List<Map<String, Object>> generateDistrictCounts(List<Startup> startups, List<Stakeholder> stakeholders) {
+        Map<String, Integer> startupMap = new LinkedHashMap<>();
+        Map<String, Integer> supportMap = new LinkedHashMap<>();
+
+        for (Startup s : startups) {
+            if (Boolean.TRUE.equals(s.getIsDraft()) || Boolean.TRUE.equals(s.getIsArchived())) continue;
+            String dist = normalizeDistrictName(s.getDistrictBarangay(), s.getBarangay(), s.getLocationName(), s.getCity());
+            startupMap.put(dist, startupMap.getOrDefault(dist, 0) + 1);
+        }
+
+        for (Stakeholder st : stakeholders) {
+            String dist = normalizeDistrictName(st.getDistrictBarangay(), st.getBarangay(), st.getLocationName(), st.getCity());
+            supportMap.put(dist, supportMap.getOrDefault(dist, 0) + 1);
+        }
+
+        Set<String> allDistricts = new LinkedHashSet<>();
+        allDistricts.addAll(startupMap.keySet());
+        allDistricts.addAll(supportMap.keySet());
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String dist : allDistricts) {
+            int sc = startupMap.getOrDefault(dist, 0);
+            int sup = supportMap.getOrDefault(dist, 0);
+            double ratio = sup > 0 ? Math.round(((double) sc / sup) * 100.0) / 100.0 : (sc > 0 ? (double) sc : 0.0);
+            boolean underserved = (sup == 0 && sc > 0) || ratio > 2.0;
+
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("district", dist);
+            item.put("name", dist);
+            item.put("startupCount", sc);
+            item.put("supportCount", sup);
+            item.put("totalCount", sc + sup);
+            item.put("ratio", ratio);
+            item.put("isUnderserved", underserved);
+            result.add(item);
+        }
+
+        result.sort((a, b) -> Integer.compare((Integer) b.get("totalCount"), (Integer) a.get("totalCount")));
+        return result;
+    }
+
+    private String normalizeDistrictName(String districtBarangay, String barangay, String locationName, String city) {
+        String primary = (districtBarangay != null && !districtBarangay.trim().isEmpty())
+                ? districtBarangay.trim()
+                : (barangay != null && !barangay.trim().isEmpty() ? barangay.trim() : "");
+        String combined = (primary + " " + (locationName != null ? locationName : "")).toLowerCase();
+
+        if (combined.contains("it park") || combined.contains("lahug") || combined.contains("apas")) return "Lahug";
+        if (combined.contains("mabolo") || combined.contains("crossroads")) return "Mabolo";
+        if (combined.contains("fuente") || combined.contains("capitol") || combined.contains("ramos")) return "Fuente / Capitol Site";
+        if (combined.contains("business park") || combined.contains("ayala") || combined.contains("luz")) return "Cebu Business Park";
+        if (combined.contains("downtown") || combined.contains("colon") || combined.contains("osmena") || combined.contains("osmeña") || combined.contains("bacalso")) return "Downtown Cebu";
+        if (combined.contains("banilad")) return "Banilad";
+        if (combined.contains("talamban") || combined.contains("nasipit")) return "Talamban";
+        if (combined.contains("pardo") || combined.contains("bulacao")) return "Pardo";
+        if (combined.contains("banawa") || combined.contains("guadalupe")) return "Guadalupe / Banawa";
+
+        if (!primary.isEmpty()) return primary;
+        if (city != null && !city.trim().isEmpty()) return city.trim();
+        return "Cebu City (General)";
     }
 }

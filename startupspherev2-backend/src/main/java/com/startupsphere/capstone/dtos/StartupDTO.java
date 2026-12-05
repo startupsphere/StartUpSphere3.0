@@ -60,6 +60,12 @@ public class StartupDTO {
     private String supportProvider;
     private String supportProgram;
 
+    private String websiteUrl;
+    private LocalDateTime lastVerifiedAt;
+    private String supportSubCategory;
+    private String sectorFocus;
+    private String districtBarangay;
+
     private List<StakeholderDTO> associatedStakeholders;
 
     // Constructors, getters, and setters
@@ -113,6 +119,11 @@ public class StartupDTO {
         this.hasSupports = startup.getHasSupports();
         this.supportProvider = startup.getSupportProvider();
         this.supportProgram = startup.getSupportProgram();
+        this.websiteUrl = startup.getWebsiteUrl();
+        this.lastVerifiedAt = startup.getLastVerifiedAt();
+        this.supportSubCategory = startup.getSupportSubCategory();
+        this.sectorFocus = startup.getSectorFocus();
+        this.districtBarangay = startup.getDistrictBarangay();
         this.createdAt = startup.getCreatedAt();
         this.lastUpdated = startup.getLastUpdated();
         this.activityStatus = startup.getActivityStatus();
@@ -519,6 +530,46 @@ public class StartupDTO {
 
     public void setHasSupports(String hasSupports) {
         this.hasSupports = hasSupports;
+    }
+
+    public String getWebsiteUrl() {
+        return websiteUrl;
+    }
+
+    public void setWebsiteUrl(String websiteUrl) {
+        this.websiteUrl = websiteUrl;
+    }
+
+    public LocalDateTime getLastVerifiedAt() {
+        return lastVerifiedAt;
+    }
+
+    public void setLastVerifiedAt(LocalDateTime lastVerifiedAt) {
+        this.lastVerifiedAt = lastVerifiedAt;
+    }
+
+    public String getSupportSubCategory() {
+        return supportSubCategory;
+    }
+
+    public void setSupportSubCategory(String supportSubCategory) {
+        this.supportSubCategory = supportSubCategory;
+    }
+
+    public String getSectorFocus() {
+        return sectorFocus;
+    }
+
+    public void setSectorFocus(String sectorFocus) {
+        this.sectorFocus = sectorFocus;
+    }
+
+    public String getDistrictBarangay() {
+        return districtBarangay;
+    }
+
+    public void setDistrictBarangay(String districtBarangay) {
+        this.districtBarangay = districtBarangay;
     }
 
     public String getSupportProvider() {

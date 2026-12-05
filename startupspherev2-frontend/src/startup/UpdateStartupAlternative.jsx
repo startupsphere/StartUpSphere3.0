@@ -71,6 +71,10 @@ export default function UpdateStartup() {
     instagram: "",
     linkedIn: "",
     streetAddress: "",
+    districtBarangay: "",
+    supportSubCategory: "",
+    sectorFocus: "",
+    websiteUrl: "",
     country: "",
     region: "",
     barangay: "",
@@ -1212,7 +1216,7 @@ export default function UpdateStartup() {
                     Type of Company
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
                       <Briefcase size={18} className="text-gray-400" />
                     </div>
                     <select
@@ -1220,6 +1224,7 @@ export default function UpdateStartup() {
                       name="typeOfCompany"
                       value={formData.typeOfCompany || ""}
                       onChange={handleInputChange}
+                      style={{ paddingLeft: "2.5rem", paddingRight: "2.5rem" }}
                       className="text-gray-800 w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white appearance-none"
                     >
                       <option value="" disabled>Select Type</option>
@@ -1681,10 +1686,37 @@ export default function UpdateStartup() {
                         placeholder="Street Address*"
                         value={formData.streetAddress || ""}
                         onChange={handleInputChange}
+                        onBlur={async () => {
+                          const q = [formData.streetAddress, formData.districtBarangay || formData.barangay, formData.city || "Cebu City", "Philippines"].filter(Boolean).join(", ");
+                          if (formData.streetAddress && formData.streetAddress.trim().length >= 5) {
+                            try {
+                              const token = import.meta.env.VITE_MAPBOX_TOKEN || import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
+                              if (!token) return;
+                              const res = await fetch(
+                                `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json?access_token=${token}&country=PH&proximity=123.8854,10.3157&limit=1`
+                              );
+                              const geo = await res.json();
+                              if (geo.features && geo.features.length > 0) {
+                                const [lng, lat] = geo.features[0].center;
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  locationLat: lat,
+                                  locationLng: lng,
+                                  locationName: geo.features[0].place_name || prev.locationName,
+                                }));
+                              }
+                            } catch {
+                              // keep manual pin
+                            }
+                          }
+                        }}
                         required
                         className={`w-full px-3 py-2 border ${errors.streetAddress ? "border-red-300" : "border-gray-300"
                           } text-gray-800 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
                       />
+                      <p className="text-[11px] text-blue-700 mt-1">
+                        Pin auto-syncs on street address change, or drag the pin directly on the map for exact building placement.
+                      </p>
 
                       <div className="grid grid-cols-2 gap-2">
                         <input
@@ -1792,6 +1824,7 @@ export default function UpdateStartup() {
                   className="text-gray-800 w-full px-3 py-2.5 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
                 >
                   <option value="">Select funding stage...</option>
+                  <option value="Not Applicable / Pre-Funding">Not Applicable / Pre-Funding (Non-Tech / Traditional MSME / Early Stage)</option>
                   <option value="Angel Investment">Angel Investment</option>
                   <option value="Bank Loan">Bank Loan</option>
                   <option value="Crowdfunding">Crowdfunding</option>
@@ -1812,6 +1845,47 @@ export default function UpdateStartup() {
                   <option value="Series D+">Series D+</option>
                   <option value="Venture Capital">Venture Capital</option>
                 </select>
+                <p className="text-xs text-slate-500 mt-1">
+                  Plain-language tip: Select <strong>Not Applicable / Pre-Funding</strong> if your business is self-run without formal investor rounds.
+                </p>
+              </div>
+
+              {/* Ecosystem Taxonomy Sub-Tags (GO 2) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-blue-50/60 border border-blue-100 rounded-xl p-4">
+                <div>
+                  <label htmlFor="supportSubCategory" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Support Sub-Category <span className="text-slate-400 font-normal">(For Enablers / Hubs)</span>
+                  </label>
+                  <select
+                    id="supportSubCategory"
+                    name="supportSubCategory"
+                    value={formData.supportSubCategory || ""}
+                    onChange={handleInputChange}
+                    className="text-gray-800 w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm"
+                  >
+                    <option value="">Not Applicable (Startup / Business)</option>
+                    <option value="Grants/Capital">Funding Program (Grants / Capital)</option>
+                    <option value="Mentorship/Incubation">Incubator / Accelerator (Mentorship)</option>
+                    <option value="Creative/Workshop Space">Creative / Workshop / Co-Working Space</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="sectorFocus" className="block text-xs font-semibold text-slate-700 mb-1">
+                    Sector Focus
+                  </label>
+                  <select
+                    id="sectorFocus"
+                    name="sectorFocus"
+                    value={formData.sectorFocus || ""}
+                    onChange={handleInputChange}
+                    className="text-gray-800 w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-sm"
+                  >
+                    <option value="">Select Sector Focus...</option>
+                    <option value="Tech">Tech / Digital / ICT</option>
+                    <option value="Tourism/MSME">Tourism / Food / Creative / MSME</option>
+                    <option value="Multi-Sector">Multi-Sector / General</option>
+                  </select>
+                </div>
               </div>
 
               {/* Funding Inputs: Initial Business Funding & External Investments */}

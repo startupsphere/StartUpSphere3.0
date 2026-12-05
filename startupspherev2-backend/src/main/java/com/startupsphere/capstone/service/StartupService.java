@@ -178,11 +178,18 @@ public class StartupService {
                     startup.setCity(updatedStartup.getCity());
                     if (updatedStartup.getStatus() != null && !updatedStartup.getStatus().trim().isEmpty()) {
                         startup.setStatus(updatedStartup.getStatus());
+                        if ("Approved".equalsIgnoreCase(updatedStartup.getStatus().trim())) {
+                            startup.setLastVerifiedAt(LocalDateTime.now());
+                        }
                     }
                     startup.setProvince(updatedStartup.getProvince());
                     startup.setPostalCode(updatedStartup.getPostalCode());
                     startup.setIndustry(updatedStartup.getIndustry());
                     startup.setWebsite(updatedStartup.getWebsite());
+                    startup.setWebsiteUrl(updatedStartup.getWebsiteUrl());
+                    startup.setSupportSubCategory(updatedStartup.getSupportSubCategory());
+                    startup.setSectorFocus(updatedStartup.getSectorFocus());
+                    startup.setDistrictBarangay(updatedStartup.getDistrictBarangay());
                     startup.setFacebook(updatedStartup.getFacebook());
                     startup.setTwitter(updatedStartup.getTwitter());
                     startup.setInstagram(updatedStartup.getInstagram());
@@ -617,6 +624,7 @@ public class StartupService {
                 .orElseThrow(() -> new RuntimeException("Startup not found with id: " + id));
 
         startup.setStatus("Approved");
+        startup.setLastVerifiedAt(LocalDateTime.now());
         return startupRepository.save(startup);
     }
 

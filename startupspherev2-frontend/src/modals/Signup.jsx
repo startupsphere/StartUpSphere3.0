@@ -8,6 +8,8 @@ import { ShieldCheck, Rocket, Sparkles, User } from "lucide-react";
 export default function Signup({ closeModal, openLogin }) {
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
+  const [firstnameError, setFirstnameError] = useState("");
+  const [lastnameError, setLastnameError] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -86,10 +88,32 @@ export default function Signup({ closeModal, openLogin }) {
     return { score, label, percentage, color, checks };
   };
 
+  const validateName = (value, label) => {
+    const trimmed = (value || "").trim();
+    if (!trimmed) return `${label} is required.`;
+    if (trimmed.length > 60) return `${label} must be 60 characters or fewer.`;
+    // Allow letters (including accented/Unicode letters like Ñ), spaces, hyphens, apostrophes, and periods
+    const nameRegex = /^[\p{L}](?:[\p{L}\s'\-.]*[\p{L}.])?$/u;
+    if (!nameRegex.test(trimmed)) {
+      return `${label} can only contain letters, spaces, hyphens (-), apostrophes ('), and periods (.).`;
+    }
+    return "";
+  };
+
   const handleSignup = async (e) => {
     e.preventDefault();
     setError(null);
     setEmailError(false);
+
+    // Validate First Name & Last Name
+    const fnErr = validateName(firstname, "First Name");
+    const lnErr = validateName(lastname, "Last Name");
+    setFirstnameError(fnErr);
+    setLastnameError(lnErr);
+    if (fnErr || lnErr) {
+      setError(fnErr || lnErr);
+      return;
+    }
 
     // Validate passwords match
     if (password !== confirmPassword) {
@@ -117,7 +141,13 @@ export default function Signup({ closeModal, openLogin }) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ firstname, lastname, email, password, role }),
+        body: JSON.stringify({
+          firstname: firstname.trim(),
+          lastname: lastname.trim(),
+          email: email.trim(),
+          password,
+          role,
+        }),
       });
 
       const parseJSON = async (res) => {
@@ -296,14 +326,25 @@ export default function Signup({ closeModal, openLogin }) {
                   </div>
                   <input
                     id="firstname"
-                    className="block w-full py-2.5 sm:py-3 pl-11 pr-3 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
+                    className={`block w-full py-2.5 sm:py-3 pl-11 pr-3 text-gray-900 placeholder-gray-400 bg-white border ${
+                      firstnameError
+                        ? "border-red-500 focus:border-red-500 focus:ring-red-500/40"
+                        : "border-gray-300 focus:border-blue-500 focus:ring-blue-500/50"
+                    } rounded-lg focus:ring-2 transition-all duration-200 text-sm sm:text-base`}
                     type="text"
                     placeholder="First name"
                     value={firstname}
-                    onChange={(e) => setFirstname(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFirstname(val);
+                      setFirstnameError(val.trim() ? validateName(val, "First Name") : "");
+                    }}
                     required
                   />
                 </div>
+                {firstnameError && (
+                  <p className="text-xs text-red-600 mt-1 ml-0.5">{firstnameError}</p>
+                )}
               </div>
 
               <div>
@@ -329,14 +370,25 @@ export default function Signup({ closeModal, openLogin }) {
                   </div>
                   <input
                     id="lastname"
-                    className="block w-full py-2.5 sm:py-3 pl-11 pr-3 text-gray-900 placeholder-gray-400 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 text-sm sm:text-base"
+                    className={`block w-full py-2.5 sm:py-3 pl-11 pr-3 text-gray-900 placeholder-gray-400 bg-white border ${
+                      lastnameError
+                        ? "border-red-500 focus:border-red-500 focus:ring-red-500/40"
+                        : "border-gray-300 focus:border-blue-500 focus:ring-blue-500/50"
+                    } rounded-lg focus:ring-2 transition-all duration-200 text-sm sm:text-base`}
                     type="text"
                     placeholder="Last name"
                     value={lastname}
-                    onChange={(e) => setLastname(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setLastname(val);
+                      setLastnameError(val.trim() ? validateName(val, "Last Name") : "");
+                    }}
                     required
                   />
                 </div>
+                {lastnameError && (
+                  <p className="text-xs text-red-600 mt-1 ml-0.5">{lastnameError}</p>
+                )}
               </div>
             </div>
 

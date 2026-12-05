@@ -515,15 +515,56 @@ const StakeholderBrowser = ({
                             </div>
                           )}
 
-                          {(stakeholder.city || stakeholder.province || stakeholder.locationName) && (
+                          {(stakeholder.street || stakeholder.districtBarangay || stakeholder.barangay || stakeholder.city || stakeholder.province || stakeholder.locationName) && (
                             <div className="flex items-center md:col-span-2">
                               <MapPin size={14} className="mr-2 text-gray-400 flex-shrink-0" />
                               <span className="truncate">
-                                {[stakeholder.city, stakeholder.province].filter(Boolean).join(", ") ||
+                                {[stakeholder.street, stakeholder.districtBarangay || stakeholder.barangay, stakeholder.city, stakeholder.province].filter(Boolean).join(", ") ||
                                   stakeholder.locationName}
                               </span>
                             </div>
                           )}
+
+                          {(stakeholder.websiteUrl || stakeholder.website) && (
+                            <div className="flex items-center md:col-span-2">
+                              <a
+                                href={
+                                  (stakeholder.websiteUrl || stakeholder.website).startsWith("http")
+                                    ? (stakeholder.websiteUrl || stakeholder.website)
+                                    : `https://${stakeholder.websiteUrl || stakeholder.website}`
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-xs text-blue-600 hover:underline truncate"
+                              >
+                                {stakeholder.websiteUrl || stakeholder.website} ↗
+                              </a>
+                            </div>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-1.5 md:col-span-2 pt-1">
+                            {stakeholder.supportSubCategory && (
+                              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                {stakeholder.supportSubCategory}
+                              </span>
+                            )}
+                            {stakeholder.sectorFocus && (
+                              <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                {stakeholder.sectorFocus}
+                              </span>
+                            )}
+                            <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              Last Verified:{" "}
+                              {(stakeholder.lastVerifiedAt || stakeholder.lastUpdated || stakeholder.createdAt)
+                                ? new Date(stakeholder.lastVerifiedAt || stakeholder.lastUpdated || stakeholder.createdAt).toLocaleDateString("en-US", {
+                                    month: "short",
+                                    day: "2-digit",
+                                    year: "numeric",
+                                  })
+                                : "Pending"}
+                            </span>
+                          </div>
                         </div>
 
                         {stakeholder.status && (

@@ -34,13 +34,14 @@ export default function StakeholderLocationPicker({ onLocationSelect, initialLoc
         .setLngLat([initialLocation.lng, initialLocation.lat])
         .addTo(map);
       
-      // Update location when marker is dragged
-      marker.on('dragend', () => {
+      // Update location when marker is dragged (with reverse geocoding)
+      marker.on('dragend', async () => {
         const lngLat = marker.getLngLat();
-        onLocationSelect({ 
-          lat: lngLat.lat, 
+        const placeName = await reverseGeocode(lngLat.lng, lngLat.lat);
+        onLocationSelect({
+          lat: lngLat.lat,
           lng: lngLat.lng,
-          name: initialLocation.name || `Selected location (${lngLat.lat.toFixed(6)}, ${lngLat.lng.toFixed(6)})`
+          name: placeName || initialLocation.name || `Selected location (${lngLat.lat.toFixed(6)}, ${lngLat.lng.toFixed(6)})`
         });
       });
       
@@ -60,13 +61,14 @@ export default function StakeholderLocationPicker({ onLocationSelect, initialLoc
           .setLngLat([lng, lat])
           .addTo(map);
         
-        // Add dragend event listener
-        markerRef.current.on('dragend', () => {
+        // Add dragend event listener with reverse geocoding
+        markerRef.current.on('dragend', async () => {
           const lngLat = markerRef.current.getLngLat();
-          onLocationSelect({ 
-            lat: lngLat.lat, 
+          const placeName = await reverseGeocode(lngLat.lng, lngLat.lat);
+          onLocationSelect({
+            lat: lngLat.lat,
             lng: lngLat.lng,
-            name: `Selected location (${lngLat.lat.toFixed(6)}, ${lngLat.lng.toFixed(6)})`
+            name: placeName || `Selected location (${lngLat.lat.toFixed(6)}, ${lngLat.lng.toFixed(6)})`
           });
         });
       }

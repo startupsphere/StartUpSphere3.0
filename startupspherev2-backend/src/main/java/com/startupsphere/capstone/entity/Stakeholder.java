@@ -51,6 +51,22 @@ public class Stakeholder {
 
     private String locationName;
 
+    // Metadata & Taxonomy fields (GO 1, GO 2)
+    @Column(name = "website_url")
+    private String websiteUrl;
+
+    @Column(name = "last_verified_at")
+    private LocalDateTime lastVerifiedAt;
+
+    @Column(name = "support_sub_category")
+    private String supportSubCategory; // Grants/Capital, Mentorship/Incubation, Creative/Workshop Space
+
+    @Column(name = "sector_focus")
+    private String sectorFocus; // Tech, Tourism/MSME, Multi-Sector
+
+    @Column(name = "district_barangay")
+    private String districtBarangay;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -274,6 +290,49 @@ public class Stakeholder {
 
     public void setStartupStakeholders(List<StartupStakeholder> startupStakeholders) {
         this.startupStakeholders = startupStakeholders;
+    }
+
+    public String getWebsiteUrl() {
+        return websiteUrl;
+    }
+
+    public void setWebsiteUrl(String websiteUrl) {
+        this.websiteUrl = websiteUrl;
+    }
+
+    public LocalDateTime getLastVerifiedAt() {
+        return lastVerifiedAt;
+    }
+
+    public void setLastVerifiedAt(LocalDateTime lastVerifiedAt) {
+        this.lastVerifiedAt = lastVerifiedAt;
+    }
+
+    public String getSupportSubCategory() {
+        return supportSubCategory;
+    }
+
+    public void setSupportSubCategory(String supportSubCategory) {
+        this.supportSubCategory = supportSubCategory;
+    }
+
+    public String getSectorFocus() {
+        return sectorFocus;
+    }
+
+    public void setSectorFocus(String sectorFocus) {
+        this.sectorFocus = sectorFocus;
+    }
+
+    public String getDistrictBarangay() {
+        return (districtBarangay != null && !districtBarangay.trim().isEmpty()) ? districtBarangay : barangay;
+    }
+
+    public void setDistrictBarangay(String districtBarangay) {
+        this.districtBarangay = districtBarangay;
+        if (districtBarangay != null && !districtBarangay.trim().isEmpty() && (this.barangay == null || this.barangay.trim().isEmpty())) {
+            this.barangay = districtBarangay;
+        }
     }
 
 }
